@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Language" content="en-us">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Snyk Rift test report</title>
+  <meta name="description" content="19 findings reported by snyk rift test.">
+  <base target="_blank">
+  <link rel="icon" type="image/png" href="https://res.cloudinary.com/snyk/image/upload/v1468845142/favicon/favicon.png"
+    sizes="194x194">
+  <link rel="shortcut icon" href="https://res.cloudinary.com/snyk/image/upload/v1468845142/favicon/favicon.ico">
+  <style type="text/css">
+  
+    body {
+      -moz-font-feature-settings: "pnum";
+      -webkit-font-feature-settings: "pnum";
+      font-variant-numeric: proportional-nums;
+      display: flex;
+      flex-direction: column;
+      font-feature-settings: "pnum";
+      font-size: 100%;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-text-size-adjust: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #F5F5F5;
+      font-family: 'Arial', 'Helvetica', Calibri, sans-serif;
+    }
+  
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      font-weight: 500;
+    }
+  
+    a,
+    a:link,
+    a:visited {
+      border-bottom: 1px solid #4b45a9;
+      text-decoration: none;
+      color: #4b45a9;
+    }
+  
+    a:hover,
+    a:focus,
+    a:active {
+      border-bottom: 1px solid #4b45a9;
+    }
+  
+    hr {
+      border: none;
+      margin: 1em 0;
+      border-top: 1px solid #c5c5c5;
+    }
+  
+    ul {
+      padding: 0 1em;
+      margin: 1em 0;
+    }
+  
+    code {
+      background-color: #EEE;
+      color: #333;
+      padding: 0.25em 0.5em;
+      border-radius: 0.25em;
+    }
+  
+    pre {
+      background-color: #333;
+      font-family: monospace;
+      padding: 0.5em 1em 0.75em;
+      border-radius: 0.25em;
+      font-size: 14px;
+    }
+  
+    pre code {
+      padding: 0;
+      background-color: transparent;
+      color: #fff;
+    }
+  
+    a code {
+      border-radius: .125rem .125rem 0 0;
+      padding-bottom: 0;
+      color: #4b45a9;
+    }
+  
+    a[href^="http://"]:after,
+    a[href^="https://"]:after {
+      background-image: linear-gradient(transparent,transparent),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20112%20109%22%3E%3Cg%20id%3D%22Page-1%22%20fill%3D%22none%22%20fill-rule%3D%22evenodd%22%3E%3Cg%20id%3D%22link-external%22%3E%3Cg%20id%3D%22arrow%22%3E%3Cpath%20id%3D%22Line%22%20stroke%3D%22%234B45A9%22%20stroke-width%3D%2215%22%20d%3D%22M88.5%2021l-43%2042.5%22%20stroke-linecap%3D%22square%22%2F%3E%3Cpath%20id%3D%22Triangle%22%20fill%3D%22%234B45A9%22%20d%3D%22M111.2%200v50L61%200z%22%2F%3E%3C%2Fg%3E%3Cpath%20id%3D%22square%22%20fill%3D%22%234B45A9%22%20d%3D%22M66%2015H0v94h94V44L79%2059v35H15V30h36z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+      background-repeat: no-repeat;
+      background-size: .75rem;
+      content: "";
+      display: inline-block;
+      height: .75rem;
+      margin-left: .25rem;
+      width: .75rem;
+    }
+  
+  
+  /* Layout */
+  
+    [class*=layout-container] {
+      margin: 0 auto;
+      max-width: 71.25em;
+      padding: 1.9em 1.3em;
+      position: relative;
+    }
+    .layout-container--short {
+      padding-top: 0;
+      padding-bottom: 0;
+      max-width: 48.75em;
+    }
+  
+    .layout-container--short:after {
+      display: block;
+      content: "";
+      clear: both;
+    }
+  
+  /* Header */
+  
+    .header {
+      padding-bottom: 1px;
+    }
+  
+    .paths {
+      margin-left: 8px;
+    }
+    .header-wrap {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      padding-top: 2em;
+    }
+    .project__header {
+      background-color: #030328;
+      color: #fff;
+      margin-bottom: -1px;
+      padding-top: 1em;
+      padding-bottom: 0.25em;
+      border-bottom: 2px solid #BBB;
+    }
+  
+    .project__header__title {
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+      word-break: break-all;
+      margin-bottom: .1em;
+      margin-top: 0;
+    }
+  
+    .timestamp {
+      float: right;
+      clear: none;
+      margin-bottom: 0;
+    }
+  
+    .meta-counts {
+      clear: both;
+      display: block;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      margin: 0 0 1.5em;
+      color: #fff;
+      clear: both;
+      font-size: 1.1em;
+    }
+  
+    .meta-count {
+      display: block;
+      flex-basis: 100%;
+      margin: 0 1em 1em 0;
+      float: left;
+      padding-right: 1em;
+      border-right: 2px solid #fff;
+    }
+  
+    .meta-count:last-child {
+      border-right: 0;
+      padding-right: 0;
+      margin-right: 0;
+    }
+  
+  /* Card */
+  
+    .card {
+      background-color: #fff;
+      border: 1px solid #c5c5c5;
+      border-radius: .25rem;
+      margin: 0 0 2em 0;
+      position: relative;
+      min-height: 40px;
+      padding: 1.5em;
+    }
+  
+    .card .label {
+      background-color: #767676;
+      border: 2px solid #767676;
+      color: white;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      display: inline-block;
+      margin: 0;
+      border-radius: 0.25rem;
+    }
+  
+    .card .label__text {
+      vertical-align: text-top;
+        font-weight: bold;
+    }
+  
+    .card .label--critical {
+      background-color: #AB1A1A;
+      border-color: #AB1A1A;
+    }
+  
+    .card .label--high {
+      background-color: #CE5019;
+      border-color: #CE5019;
+    }
+  
+    .card .label--medium {
+      background-color: #D68000;
+      border-color: #D68000;
+    }
+  
+    .card .label--low {
+      background-color: #88879E;
+      border-color: #88879E;
+    }
+  
+    .severity--low {
+      border-color: #88879E;
+    }
+  
+    .severity--medium {
+      border-color: #D68000;
+    }
+  
+    .severity--high {
+      border-color: #CE5019;
+    }
+  
+    .severity--critical {
+      border-color: #AB1A1A;
+    }
+  
+    .card--vuln {
+      padding-top: 4em;
+    }
+  
+    .card--vuln .label {
+      left: 0;
+      position: absolute;
+      top: 1.1em;
+      padding-left: 1.9em;
+      padding-right: 1.9em;
+      border-radius: 0 0.25rem 0.25rem 0;
+    }
+  
+    .card--vuln .card__section h2 {
+      font-size: 22px;
+      margin-bottom: 0.5em;
+    }
+  
+    .card--vuln .card__section p {
+      margin: 0 0 0.5em 0;
+    }
+  
+    .card--vuln .card__meta {
+      padding: 0 0 0 1em;
+      margin: 0;
+      font-size: 1.1em;
+    }
+  
+    .card .card__meta__paths {
+      font-size: 0.9em;
+    }
+  
+    .card--vuln .card__title {
+      font-size: 28px;
+      margin-top: 0;
+    }
+  
+    .card--vuln .card__cta p {
+      margin: 0;
+      text-align: right;
+    }
+  
+    .source-panel {
+      clear: both;
+      display: flex;
+      justify-content: flex-start;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 0.5em 0;
+      width: fit-content;
+    }
+  
+  
+  
+  
+  /* Rift: experimental note */
+  
+    .experimental-note {
+      font-size: 0.9em;
+    }
+  
+    .experimental-note code {
+      background-color: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+  
+  /* Rift: severity tiles */
+  
+    .tiles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75em;
+      margin: 0;
+    }
+  
+    .tile {
+      background-color: #fff;
+      border: 1px solid #c5c5c5;
+      border-top: 3px solid #88879E;
+      border-radius: .25rem;
+      padding: 0.75em 1em;
+      flex: 1 1 8em;
+      min-width: 7em;
+    }
+  
+    .tile__count {
+      display: block;
+      font-size: 1.9em;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+  
+    .tile__label {
+      display: block;
+      font-size: 0.8em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #4a4a68;
+    }
+  
+    .tile--critical { border-top-color: #AB1A1A; }
+    .tile--high { border-top-color: #CE5019; }
+    .tile--medium { border-top-color: #D68000; }
+    .tile--low { border-top-color: #88879E; }
+  
+    .tile--critical .tile__count { color: #AB1A1A; }
+    .tile--high .tile__count { color: #CE5019; }
+    .tile--medium .tile__count { color: #D68000; }
+    .tile--low .tile__count { color: #6b6a85; }
+  
+  /* Rift: filter controls */
+  
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5em;
+      align-items: center;
+      margin-top: 1.5em;
+    }
+  
+    .chip {
+      font-family: inherit;
+      font-size: 0.8em;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background-color: #fff;
+      color: #4a4a68;
+      border: 1px solid #c5c5c5;
+      border-radius: .25rem;
+      padding: 0.5em 0.9em;
+      cursor: pointer;
+    }
+  
+    .chip[aria-pressed="true"] {
+      background-color: #030328;
+      border-color: #030328;
+      color: #fff;
+    }
+  
+    .chip:focus-visible,
+    #rift-filter:focus-visible {
+      outline: 2px solid #4b45a9;
+      outline-offset: 2px;
+    }
+  
+    #rift-filter {
+      font-family: inherit;
+      font-size: 0.9em;
+      padding: 0.5em 0.7em;
+      flex: 1 1 14em;
+      min-width: 0;
+      background-color: #fff;
+      color: #333;
+      border: 1px solid #c5c5c5;
+      border-radius: .25rem;
+    }
+  
+    .no-match {
+      display: none;
+      color: #4a4a68;
+    }
+  
+  /* Rift: finding card */
+  
+    .card--finding {
+      border-left-width: 4px;
+      border-left-style: solid;
+    }
+  
+    .card--finding .card__num {
+      font-family: monospace;
+      font-size: 0.7em;
+      color: #6b6a85;
+      margin-right: 0.6em;
+      vertical-align: middle;
+    }
+  
+    .locations {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1em 0;
+    }
+  
+    .locations__item {
+      font-size: 0.9em;
+      margin-bottom: 0.25em;
+      overflow-wrap: anywhere;
+    }
+  
+    .locations__lines {
+      font-family: monospace;
+      color: #4b45a9;
+      margin-left: 0.5em;
+      white-space: nowrap;
+    }
+  
+    .card--finding .no-fix-plan {
+      color: #CE5019;
+    }
+  
+  /* Rift: attack surface */
+  
+    .section-title {
+      font-size: 1.3em;
+      margin-bottom: 0.5em;
+    }
+  
+    .section-title__note {
+      font-size: 0.7em;
+      font-weight: 400;
+      color: #4a4a68;
+      letter-spacing: 0.05em;
+    }
+  
+    .surface-scroller {
+      overflow-x: auto;
+    }
+  
+    table.surface {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9em;
+    }
+  
+    table.surface td {
+      border-bottom: 1px solid #c5c5c5;
+      padding: 0.5em 0.5em 0.5em 0;
+      vertical-align: middle;
+    }
+  
+    table.surface code {
+      overflow-wrap: anywhere;
+    }
+  
+    .surface__count {
+      font-family: monospace;
+      text-align: right;
+      width: 3em;
+    }
+  
+    .surface__bar {
+      width: 38%;
+    }
+  
+    .surface__bar span {
+      display: block;
+      height: 6px;
+      background-color: #4b45a9;
+      opacity: 0.8;
+    }
+  
+  /* Rift: caveats */
+  
+    .caveats ul {
+      margin: 0;
+      padding-left: 1.2em;
+    }
+  
+    .caveats li {
+      margin-bottom: 0.6em;
+    }
+  
+  </style>
+</head>
+
+<body class="section-projects">
+  <main class="layout-stacked">
+        <div class="layout-stacked__header header">
+          <header class="project__header">
+            <div class="layout-container">
+              <a class="brand" href="https://snyk.io" title="Snyk">
+                <svg width="68px" height="35px" viewBox="0 0 68 35" version="1.1" xmlns="http://www.w3.org/2000/svg" role="img">
+                  <title>Snyk - Open Source Security</title>
+                  <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                    <g fill="#fff">
+                      <path d="M5.732,27.278 C3.445,27.278 1.589,26.885 0,26.124 L0.483,22.472 C2.163,23.296 4.056,23.689 5.643,23.689 C6.801,23.689 7.563,23.295 7.563,22.599 C7.563,20.594 0.333,21.076 0.333,15.839 C0.333,12.491 3.407,10.729 7.259,10.729 C9.179,10.729 11.161,11.249 12.444,11.704 L11.924,15.294 C10.577,14.774 8.747,14.291 7.222,14.291 C6.282,14.291 5.518,14.621 5.518,15.231 C5.518,17.208 12.903,16.815 12.903,21.925 C12.903,25.325 9.877,27.277 5.733,27.277 L5.732,27.278 Z M25.726,26.936 L25.726,17.894 C25.726,15.827 24.811,14.85 23.069,14.85 C22.219,14.85 21.329,15.09 20.719,15.46 L20.719,26.936 L15.352,26.936 L15.352,11.262 L20.602,10.83 L20.474,13.392 L20.652,13.392 C21.784,11.87 23.702,10.716 25.992,10.716 C28.736,10.716 31.112,12.416 31.112,16.436 L31.112,26.936 L25.724,26.936 L25.726,26.936 Z M61.175,26.936 L56.879,19.479 L56.446,19.479 L56.446,26.935 L51.082,26.935 L51.082,8.37 L56.447,0 L56.447,17.323 C57.515,16.017 61.112,11.059 61.112,11.059 L67.732,11.059 L61.454,17.689 L67.949,26.95 L61.175,26.95 L61.175,26.938 L61.175,26.936 Z M44.13,11.11 L41.93,18.262 C41.5,19.606 41.08,22.079 41.08,22.079 C41.08,22.079 40.75,19.516 40.292,18.172 L37.94,11.108 L31.928,11.108 L38.462,26.935 C37.572,29.04 36.199,30.815 34.369,30.815 C34.039,30.815 33.709,30.802 33.389,30.765 L31.255,34.061 C31.928,34.441 33.212,34.835 34.737,34.835 C38.703,34.835 41.359,31.627 43.215,26.885 L49.443,11.108 L44.132,11.108 L44.13,11.11 Z"></path>
+                    </g>
+                  </g>
+                </svg>
+              </a>
+              <div class="header-wrap">
+                  <h1 class="project__header__title">Snyk Rift test report</h1>
+    
+                <p class="timestamp">December 3rd 2026, 6:29:36 pm (UTC+00:00)</p>
+              </div>
+    
+              <div class="source-panel">
+                <span class="experimental-note">Generated from <code>snyk rift test --experimental --json</code></span>
+              </div>
+    
+              <div class="meta-counts">
+                <div class="meta-count"><span>19</span> <span>total findings</span></div>
+              </div><!-- .meta-counts -->
+            </div><!-- .layout-container -->
+          </header><!-- .project__header -->
+        </div><!-- .layout-stacked__header -->
+
+        <section class="layout-container" style="padding-top: 20px; padding-bottom: 0;">
+          <div class="tiles">
+              <div class="tile tile--critical">
+                <span class="tile__count">1</span>
+                <span class="tile__label">critical</span>
+              </div>
+              <div class="tile tile--high">
+                <span class="tile__count">5</span>
+                <span class="tile__label">high</span>
+              </div>
+              <div class="tile tile--medium">
+                <span class="tile__count">10</span>
+                <span class="tile__label">medium</span>
+              </div>
+              <div class="tile tile--low">
+                <span class="tile__count">3</span>
+                <span class="tile__label">low</span>
+              </div>
+          </div>
+        </section>
+
+          <section class="layout-container" style="padding-top: 0; padding-bottom: 0;">
+            <div class="controls">
+              <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
+                <button type="button" class="chip" data-filter="critical" aria-pressed="false">critical</button>
+                <button type="button" class="chip" data-filter="high" aria-pressed="false">high</button>
+                <button type="button" class="chip" data-filter="medium" aria-pressed="false">medium</button>
+                <button type="button" class="chip" data-filter="low" aria-pressed="false">low</button>
+              <input type="search" id="rift-filter" placeholder="Filter by file, title or wording"
+                aria-label="Filter findings">
+            </div>
+          </section>
+
+          <div class="layout-container" style="padding-top: 1em;">
+            <div class="cards--vuln" id="rift-findings">
+                <div class="card card--vuln card--finding severity--critical" data-snyk-test="critical"
+                  data-severity="critical" data-search="unauthenticated /logs viewer allows os command injection via search parameter any unauthenticated remote client can send a request to /logs with a crafted &#x27;search&#x27; parameter. the value is url-decoded and then only wrapped in double quotes before being appended to a shell pipeline run through popen (/bin/sh). that lets the client break out of the quotes or use $(...) or backticks to run arbitrary commands as the server&#x27;s os user. /logs also exposes logged request and response data to anonymous users. critical src/request_logger.cpp src/request_logger.cpp src/request_logger.cpp src/router.cpp">
+                  <div class="label label--critical">
+                    <span class="label__text">critical severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">12</span>Unauthenticated /logs viewer allows OS command injection via search parameter</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>src/request_logger.cpp</code>
+                            <span class="locations__lines">154</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/request_logger.cpp</code>
+                            <span class="locations__lines">123</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/request_logger.cpp</code>
+                            <span class="locations__lines">157</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/router.cpp</code>
+                            <span class="locations__lines">99</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>Any unauthenticated remote client can send a request to /logs with a crafted &#x27;search&#x27; parameter. The value is URL-decoded and then only wrapped in double quotes before being appended to a shell pipeline run through popen (/bin/sh). That lets the client break out of the quotes or use $(...) or backticks to run arbitrary commands as the server&#x27;s OS user. /logs also exposes logged request and response data to anonymous users.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Require authentication; avoid the shell (read file and filter in-process, or fork/exec with argv and &#x27;-e --&#x27; ); never build shell strings from input.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--high" data-snyk-test="high"
+                  data-severity="high" data-search="stack/heap overflow: unbounded strcpy of request path into 200-byte clean_path httprequest::parse copies the attacker-controlled request target (everything between &#x27;get /&#x27; and &#x27; http/&#x27;) with strcpy into clean_path[200]. main.cpp accepts up to 1023 bytes of request before dispatch, so a path of &gt;200 bytes overflows the buffer in the httprequest object on the worker stack, with an unauthenticated network attacker controlling the overwritten bytes (the request is pre-auth). the normalization at line 93-96 does a bounded snprintf but then strcpy back, and the query split occurs only after the overflow. fix: use a bounded copy / reject targets &gt;&#x3D; sizeof(clean_path) with 414, or make clean_path a std::string. high src/http/request.cpp src/http/request.h src/main.cpp src/http/request.cpp">
+                  <div class="label label--high">
+                    <span class="label__text">high severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">3</span>Stack/heap overflow: unbounded strcpy of request path into 200-byte clean_path</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>src/http/request.cpp</code>
+                            <span class="locations__lines">83</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/http/request.h</code>
+                            <span class="locations__lines">22</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/main.cpp</code>
+                            <span class="locations__lines">146</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/http/request.cpp</code>
+                            <span class="locations__lines">93</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>HttpRequest::parse copies the attacker-controlled request target (everything between &#x27;GET /&#x27; and &#x27; HTTP/&#x27;) with strcpy into clean_path[200]. main.cpp accepts up to 1023 bytes of request before dispatch, so a path of &gt;200 bytes overflows the buffer in the HttpRequest object on the worker stack, with an unauthenticated network attacker controlling the overwritten bytes (the request is pre-auth). The normalization at line 93-96 does a bounded snprintf but then strcpy back, and the query split occurs only after the overflow. Fix: use a bounded copy / reject targets &gt;&#x3D; sizeof(clean_path) with 414, or make clean_path a std::string.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Make clean_path a std::string, or reject any target of sizeof(clean_path) or more bytes with a 414 response before copying. Replace the strcpy calls at lines 83 and 96 with bounded copies that always NUL-terminate. Also stop relying on the NUL-terminated C-string parsing of the raw buffer.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--high" data-snyk-test="high"
+                  data-severity="high" data-search="stack/heap buffer overflow: unbounded strcpy of request path into 200-byte clean_path an unauthenticated remote client can send a request line whose path is longer than 200 bytes (up to about 1000 bytes fits in the 1024-byte request buffer). httprequest::parse then strcpy()s it into the 200-byte clean_path field of a stack-allocated httprequest in dispatch(). this overwrites the adjacent std::string query member and other stack data, so the attacker can crash the worker (dos) and potentially corrupt memory to hijack control flow. high src/http/request.cpp src/http/request.h">
+                  <div class="label label--high">
+                    <span class="label__text">high severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">5</span>Stack/heap buffer overflow: unbounded strcpy of request path into 200-byte clean_path</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>src/http/request.cpp</code>
+                            <span class="locations__lines">83</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/http/request.h</code>
+                            <span class="locations__lines">22</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>An unauthenticated remote client can send a request line whose path is longer than 200 bytes (up to about 1000 bytes fits in the 1024-byte request buffer). HttpRequest::parse then strcpy()s it into the 200-byte clean_path field of a stack-allocated HttpRequest in dispatch(). This overwrites the adjacent std::string query member and other stack data, so the attacker can crash the worker (DoS) and potentially corrupt memory to hijack control flow.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Store the path in a std::string, or use a bounded copy with an explicit length check against sizeof(clean_path). Reject over-long request targets with 414 or 400. Also make clean_path a std::string, or remove the redundant strcpy at line 96.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--high" data-snyk-test="high"
+                  data-severity="high" data-search="hardcoded default admin credentials guarding all privileged admin actions authenticate() in src/authentication.cpp accepts only the hardcoded credential pair admin/admin, and this is the only check guarding /admin/* and /whoami in src/router.cpp. any remote unauthenticated client can send these well-known credentials over http basic auth. they then gain access to admin functions: upload_file, add_rule (which can register cgi executables), update_rule, logging, and deploy_site. these can be used to write files and run code on the server. high src/authentication.cpp src/router.cpp">
+                  <div class="label label--high">
+                    <span class="label__text">high severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">8</span>Hardcoded default admin credentials guarding all privileged admin actions</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>src/authentication.cpp</code>
+                            <span class="locations__lines">21–27</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/router.cpp</code>
+                            <span class="locations__lines">128–145</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>authenticate() in src/authentication.cpp accepts only the hardcoded credential pair admin/admin, and this is the only check guarding /admin/* and /whoami in src/router.cpp. Any remote unauthenticated client can send these well-known credentials over HTTP Basic auth. They then gain access to admin functions: upload_file, add_rule (which can register CGI executables), update_rule, logging, and deploy_site. These can be used to write files and run code on the server.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Remove the hardcoded credentials. Load admin credentials from deployment configuration or an environment variable, store them as a salted password hash, and compare them in constant time. Refuse to start, or disable the admin routes, until a non-default password is configured. Add rate limiting or lockout for failed logins. Issue a fresh server-generated session ID when a login succeeds, instead of promoting a client-supplied cookie.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--high" data-snyk-test="high"
+                  data-severity="high" data-search="path traversal in static file handler: docroot check is vacuous and runs before canonicalization an unauthenticated remote client can send a request path containing &#x60;..&#x60; segments. serve_static&#x27;s docroot check is vacuous because it tests a string that was built from the docroot prefix, and weakly_canonical() then resolves the path outside the docroot without a re-check. the client can read arbitrary files that the server process can read, and can list directories outside the docroot. the same flaw lets the client reach content under the docroot&#x27;s &#x60;/admin/&#x60; directory without credentials, because the router&#x27;s &#x60;/admin/&#x60; prefix check sees only the raw, uncanonicalized path. high src/handlers/static_files.cpp src/handlers/static_files.cpp src/handlers/static_files.cpp src/handlers/static_files.cpp src/router.cpp">
+                  <div class="label label--high">
+                    <span class="label__text">high severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">9</span>Path traversal in static file handler: docroot check is vacuous and runs before canonicalization</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>src/handlers/static_files.cpp</code>
+                            <span class="locations__lines">256</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/handlers/static_files.cpp</code>
+                            <span class="locations__lines">262</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/handlers/static_files.cpp</code>
+                            <span class="locations__lines">273</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/handlers/static_files.cpp</code>
+                            <span class="locations__lines">316</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/router.cpp</code>
+                            <span class="locations__lines">128</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>An unauthenticated remote client can send a request path containing &#x60;..&#x60; segments. serve_static&#x27;s docroot check is vacuous because it tests a string that was built from the docroot prefix, and weakly_canonical() then resolves the path outside the docroot without a re-check. The client can read arbitrary files that the server process can read, and can list directories outside the docroot. The same flaw lets the client reach content under the docroot&#x27;s &#x60;/admin/&#x60; directory without credentials, because the router&#x27;s &#x60;/admin/&#x60; prefix check sees only the raw, uncanonicalized path.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Canonicalize the docroot with weakly_canonical, and canonicalize the joined path. Then require the result to equal the docroot or start with docroot + &#x27;/&#x27;. Otherwise return 403. Normalize the request path (resolve &#x60;.&#x60; and &#x60;..&#x60; and percent-decoding) before routing, so the &#x60;/admin/&#x60; authorization check runs on the same canonical path that serve_static uses. Also consider rejecting any path that contains &#x60;..&#x60; segments.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--high" data-snyk-test="high"
+                  data-severity="high" data-search="format string vulnerability via x-forwarded-for in access log write_custom_field passes the client-supplied x-forwarded-for header value directly as the format string to fprintf (src/request_logger.cpp:58). any unauthenticated remote client can send a request containing printf conversion specifiers (%s, %x, %n) in that header, whenever no custom log sink is installed (the default). this can crash the server, leak stack or memory contents into /tmp/server.log, which the /logs viewer returns to clients, and potentially write to memory through %n. high src/request_logger.cpp src/request_logger.cpp">
+                  <div class="label label--high">
+                    <span class="label__text">high severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">19</span>Format string vulnerability via X-Forwarded-For in access log</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>src/request_logger.cpp</code>
+                            <span class="locations__lines">58</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/request_logger.cpp</code>
+                            <span class="locations__lines">112</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>write_custom_field passes the client-supplied X-Forwarded-For header value directly as the format string to fprintf (src/request_logger.cpp:58). Any unauthenticated remote client can send a request containing printf conversion specifiers (%s, %x, %n) in that header, whenever no custom log sink is installed (the default). This can crash the server, leak stack or memory contents into /tmp/server.log, which the /logs viewer returns to clients, and potentially write to memory through %n.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Change line 58 to fprintf(log_file, &quot;%s&quot;, field.c_str()), or use fputs. Also strip CR/LF from the header value to prevent log injection. Compile with -Wformat-security and -Werror&#x3D;format-security.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="whoami leaks uninitialized stack memory in fixed 128-byte response any caller with valid basic credentials can request /whoami and receive a fixed 128-byte record in which only the &quot;username&#x3D;...\n&quot; line and its nul are initialized. the remaining bytes of the uninitialized stack buffer are sent to the client. this discloses stack contents, such as pointers and leftovers from earlier request handling on the same thread, which can help defeat aslr or expose other requests&#x27; data. medium src/handlers/admin.cpp src/handlers/admin.cpp">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">1</span>whoami leaks uninitialized stack memory in fixed 128-byte response</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>src/handlers/admin.cpp</code>
+                            <span class="locations__lines">245</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/handlers/admin.cpp</code>
+                            <span class="locations__lines">250</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>Any caller with valid Basic credentials can request /whoami and receive a fixed 128-byte record in which only the &quot;username&#x3D;...\n&quot; line and its NUL are initialized. The remaining bytes of the uninitialized stack buffer are sent to the client. This discloses stack contents, such as pointers and leftovers from earlier request handling on the same thread, which can help defeat ASLR or expose other requests&#x27; data.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Zero-initialize the buffer (char response[128] &#x3D; {0}; or memset it) before snprintf. Better, send only strlen(response) bytes, or build the record in a std::string padded with NULs if the fixed 128-byte format is required.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="predictable session ids (time-seeded rand xor pid, ~31 bits) generate_session_id() reseeds srand(time(0)) on every call and returns the first rand() value xored with getpid(). an unauthenticated remote attacker can predict or enumerate valid session ids, because the time seed is guessable from the date header and the pid range is small. if the attacker hits an id that has been promoted to &quot;authenticated:admin&quot;, the router admits them to /admin/* routes without basic credentials. two sessions minted in the same second by the same process also get the same id. medium src/session_manager.cpp src/router.cpp src/router.cpp">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">2</span>Predictable session IDs (time-seeded rand XOR pid, ~31 bits)</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>src/session_manager.cpp</code>
+                            <span class="locations__lines">17–24</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/router.cpp</code>
+                            <span class="locations__lines">136–138</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/router.cpp</code>
+                            <span class="locations__lines">171–173</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>generate_session_id() reseeds srand(time(0)) on every call and returns the first rand() value XORed with getpid(). An unauthenticated remote attacker can predict or enumerate valid session IDs, because the time seed is guessable from the Date header and the PID range is small. If the attacker hits an ID that has been promoted to &quot;authenticated:admin&quot;, the router admits them to /admin/* routes without Basic credentials. Two sessions minted in the same second by the same process also get the same ID.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Generate session IDs from a CSPRNG (getrandom, /dev/urandom or std::random_device) with at least 128 bits, and never call srand per request. Reject cookie session IDs that the server did not issue, and regenerate the ID when privilege changes. Add Secure and SameSite&#x3D;Strict (or Lax) to the cookie. Add an expiry for sessions.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="heap overflow from decode-length estimator mismatching decoder (status parameter) an authenticated /admin/system_status caller can supply a status value containing many malformed escapes (e.g. &quot;%gz&quot;), which makes decode_status_param write about three bytes per escape into a heap buffer that estimate_decoded_length sized at about one byte per escape. this gives an attacker-controlled heap overflow and can crash or corrupt the server process. the estimator can also step past the string&#x27;s terminating nul. medium src/utils.cpp src/handlers/admin.cpp src/handlers/admin.cpp src/handlers/admin.cpp">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">4</span>Heap overflow from decode-length estimator mismatching decoder (status parameter)</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>src/utils.cpp</code>
+                            <span class="locations__lines">40</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/handlers/admin.cpp</code>
+                            <span class="locations__lines">81</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/handlers/admin.cpp</code>
+                            <span class="locations__lines">37</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/handlers/admin.cpp</code>
+                            <span class="locations__lines">89</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>An authenticated /admin/system_status caller can supply a status value containing many malformed escapes (e.g. &quot;%GZ&quot;), which makes decode_status_param write about three bytes per escape into a heap buffer that estimate_decoded_length sized at about one byte per escape. This gives an attacker-controlled heap overflow and can crash or corrupt the server process. The estimator can also step past the string&#x27;s terminating NUL.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Remove the separate estimator. Allocate strlen(raw value) + 1 bytes, since decoded output never exceeds the input length, or decode into a std::string. If an estimator is kept, make it mirror the decoder&#x27;s validation (check both hex digits and never advance past the NUL). Also bound the decode by the destination size.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="predictable session ids and session fixation in admin session handling any remote client can fix or guess a session id that the server later marks as &quot;authenticated:admin&quot;. the router accepts any client-supplied session_id cookie value, including values the server never issued. after a successful basic login on an admin route it upgrades that same id without regenerating it. the ids the server mints are weak: generate_session_id() reseeds with srand(time(0)) on every call and xors one rand() output with the pid, so ids are time-derived and collide within the same second. an attacker who plants a known id in an admin&#x27;s browser, or who guesses a recently issued id, gets admin access to the /admin/* routes once the admin authenticates. the cookie also lacks secure and samesite, and the global sessions map is used from multiple threads without a lock. medium src/router.cpp src/router.cpp src/session_manager.cpp src/session_manager.cpp">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">6</span>Predictable session IDs and session fixation in admin session handling</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>src/router.cpp</code>
+                            <span class="locations__lines">136</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/router.cpp</code>
+                            <span class="locations__lines">141</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/session_manager.cpp</code>
+                            <span class="locations__lines">17</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/session_manager.cpp</code>
+                            <span class="locations__lines">87</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>Any remote client can fix or guess a session ID that the server later marks as &quot;authenticated:admin&quot;. The router accepts any client-supplied session_id cookie value, including values the server never issued. After a successful Basic login on an admin route it upgrades that same ID without regenerating it. The IDs the server mints are weak: generate_session_id() reseeds with srand(time(0)) on every call and XORs one rand() output with the PID, so IDs are time-derived and collide within the same second. An attacker who plants a known ID in an admin&#x27;s browser, or who guesses a recently issued ID, gets admin access to the /admin/* routes once the admin authenticates. The cookie also lacks Secure and SameSite, and the global sessions map is used from multiple threads without a lock.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Generate session IDs from a CSPRNG (at least 128 bits, for example from /dev/urandom or getrandom). Accept only IDs present in the server-side store, and ignore unknown client-supplied IDs. Issue a new session ID on successful authentication and invalidate the old one. Add Secure and SameSite&#x3D;Strict to the cookie. Protect the sessions map with a mutex, and add expiry for sessions.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="integer overflow in upload_file allocation leads to heap overflow an authenticated admin (session or basic auth on /admin/upload_file) can send huge content-length and x-filename-length values that make the 32-bit allocation sum wrap to a small malloc size, while recv() still uses the full unwrapped content_len, causing an attacker-controlled heap buffer overflow that can crash the server or corrupt heap memory. medium src/handlers/admin.cpp src/handlers/admin.cpp src/handlers/admin.cpp">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">10</span>Integer overflow in upload_file allocation leads to heap overflow</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>src/handlers/admin.cpp</code>
+                            <span class="locations__lines">121</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/handlers/admin.cpp</code>
+                            <span class="locations__lines">114</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/handlers/admin.cpp</code>
+                            <span class="locations__lines">128</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>An authenticated admin (session or Basic auth on /admin/upload_file) can send huge Content-Length and X-Filename-Length values that make the 32-bit allocation sum wrap to a small malloc size, while recv() still uses the full unwrapped content_len, causing an attacker-controlled heap buffer overflow that can crash the server or corrupt heap memory.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Parse the lengths into size_t with strtoull and check errno and the end pointer. Enforce a sane maximum upload size. Compute the allocation in size_t with explicit overflow checks, for example by rejecting content_len &gt; MAX - sizeof(header) - filename_len. Cap the recv length to the allocated buffer size minus the header, and loop until the full body is read.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="authorization header parsing: uncaught exception leaks socket; oob read in base64_decode on empty input any unauthenticated remote client can send an authorization header shorter than 6 characters to /admin/* or /whoami, which makes extract_username_password throw std::out_of_range from substr. the worker&#x27;s catch(...) swallows the exception, but dispatch() never reaches close(client_socket), so the file descriptor leaks. repeating the request exhausts the process&#x27;s fd limit, and the server then stops accepting connections. a header of exactly &quot;basic &quot; passes an empty string to base64_decode, which reads data[-1] and data[-2] out of bounds. that read can underflow output_length, and the caller then writes a nul at decoded_credentials[decode_length]. reaching the underflow depends on the stray byte before the buffer, so it is a secondary, unreliable effect. medium src/utils.cpp src/base64.cpp src/thread_pool.cpp src/router.cpp">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">13</span>Authorization header parsing: uncaught exception leaks socket; OOB read in base64_decode on empty input</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>src/utils.cpp</code>
+                            <span class="locations__lines">111</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/base64.cpp</code>
+                            <span class="locations__lines">68</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/thread_pool.cpp</code>
+                            <span class="locations__lines">40</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/router.cpp</code>
+                            <span class="locations__lines">53</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>Any unauthenticated remote client can send an Authorization header shorter than 6 characters to /admin/* or /whoami, which makes extract_username_password throw std::out_of_range from substr. The worker&#x27;s catch(...) swallows the exception, but dispatch() never reaches close(client_socket), so the file descriptor leaks. Repeating the request exhausts the process&#x27;s fd limit, and the server then stops accepting connections. A header of exactly &quot;Basic &quot; passes an empty string to base64_decode, which reads data[-1] and data[-2] out of bounds. That read can underflow output_length, and the caller then writes a NUL at decoded_credentials[decode_length]. Reaching the underflow depends on the stray byte before the buffer, so it is a secondary, unreliable effect.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>In extract_username_password, require that the header starts with &quot;Basic &quot; (case-insensitively) and is longer than the prefix before calling substr. Catch failures and return false. In base64_decode, return nullptr when input_length is 0 or less than 4. Make the client socket close on every path, for example with an RAII fd guard in the pool task or in dispatch(), or a try/catch in the task that closes the socket. Also reject decode_length underflow and bound the NUL write.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="use-after-free of log sink: sink deleted while queued records hold raw pointer an authenticated admin (basic auth or an admin session) calling /admin/logging while earlier log records are still queued causes install_log_sink() to delete the old sink. the queued records still hold the raw pointer that was captured at enqueue time, so the background worker later calls write() through freed memory. this crashes the server process (denial of service for all users). with heap grooming it could allow control-flow hijack of the server process, which is a larger effect than the admin&#x27;s other privileges. g_sink is also read and written without synchronization, so concurrent swaps can double-delete. medium src/logging_sink.cpp src/logging_sink.cpp src/logging_sink.cpp src/logging_sink.cpp src/handlers/admin.cpp">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">14</span>Use-after-free of log sink: sink deleted while queued records hold raw pointer</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>src/logging_sink.cpp</code>
+                            <span class="locations__lines">106</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/logging_sink.cpp</code>
+                            <span class="locations__lines">73</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/logging_sink.cpp</code>
+                            <span class="locations__lines">115</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/logging_sink.cpp</code>
+                            <span class="locations__lines">36</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/handlers/admin.cpp</code>
+                            <span class="locations__lines">209</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>An authenticated admin (Basic auth or an admin session) calling /admin/logging while earlier log records are still queued causes install_log_sink() to delete the old sink. The queued records still hold the raw pointer that was captured at enqueue time, so the background worker later calls write() through freed memory. This crashes the server process (denial of service for all users). With heap grooming it could allow control-flow hijack of the server process, which is a larger effect than the admin&#x27;s other privileges. g_sink is also read and written without synchronization, so concurrent swaps can double-delete.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Make sink lifetime safe. Hold sinks in std::shared_ptr&lt;LogSink&gt; and store a shared_ptr in each QueueEntry. Alternatively, have the queue store no sink and let the worker read the current sink under g_queue_mtx. Alternatively, drain the queue under the mutex before deleting the old sink. Protect g_sink with the same mutex, or make it std::atomic&lt;std::shared_ptr&gt;, so concurrent installs cannot double-delete.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="predictable /tmp staging file and toctou race when executing cgi helper the unauthenticated /cgi-helper endpoint writes the helper binary to /tmp/dvws_cgi_&lt;pid&gt; with fopen(&quot;wb&quot;) (no o_excl, follows symlinks, shared dir), sleeps 100 ms, chmods and then popen()s it. pid is constant per process, so the path is fully predictable. a local attacker can pre-create a symlink (overwriting arbitrary files writable by the server) or replace the file during the window so their code runs as the server user. concurrent requests also collide on the same path. fix: mkstemp in a private directory, execute via fd (fexecve) or run the original helper directly. medium src/mime_type_handler.cpp src/mime_type_handler.cpp src/mime_type_handler.cpp src/mime_type_handler.cpp src/router.cpp">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">15</span>Predictable /tmp staging file and TOCTOU race when executing CGI helper</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>src/mime_type_handler.cpp</code>
+                            <span class="locations__lines">91</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/mime_type_handler.cpp</code>
+                            <span class="locations__lines">93</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/mime_type_handler.cpp</code>
+                            <span class="locations__lines">119</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/mime_type_handler.cpp</code>
+                            <span class="locations__lines">127</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/router.cpp</code>
+                            <span class="locations__lines">115</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>The unauthenticated /cgi-helper endpoint writes the helper binary to /tmp/dvws_cgi_&lt;pid&gt; with fopen(&quot;wb&quot;) (no O_EXCL, follows symlinks, shared dir), sleeps 100 ms, chmods and then popen()s it. PID is constant per process, so the path is fully predictable. A local attacker can pre-create a symlink (overwriting arbitrary files writable by the server) or replace the file during the window so their code runs as the server user. Concurrent requests also collide on the same path. Fix: mkstemp in a private directory, execute via fd (fexecve) or run the original helper directly.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p class="no-fix-plan">Rift returned no fix plan for this finding.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="unauthenticated /logs viewer exposes request parameters and set-cookie session ids; /status and /echo leak internals any unauthenticated remote client can request /logs, /status and /echo, because the router dispatches them before any auth check. /logs returns the tail of /tmp/server.log, which holds every logged request&#x27;s query parameters, the x-forwarded-for value, and the response headers. those headers include the set-cookie session_id minted for new visitors. an attacker can read other users&#x27; query-string secrets and freshly issued session ids. the router later promotes a session to &quot;authenticated:admin&quot; when basic auth succeeds on a request carrying that cookie, so a leaked id can be hijacked once the victim authenticates. /status and /echo also disclose the docroot, cgi helper path and server banner. the proposal&#x27;s claim that complete response bodies are logged is inaccurate. only response headers are logged, and admin handler routes are not logged. the /tmp symlink point is a separate local-only concern. medium src/router.cpp src/request_logger.cpp src/request_logger.cpp src/handlers/static_files.cpp src/router.cpp src/router.cpp">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">16</span>Unauthenticated /logs viewer exposes request parameters and Set-Cookie session IDs; /status and /echo leak internals</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>src/router.cpp</code>
+                            <span class="locations__lines">99</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/request_logger.cpp</code>
+                            <span class="locations__lines">117</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/request_logger.cpp</code>
+                            <span class="locations__lines">130</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/handlers/static_files.cpp</code>
+                            <span class="locations__lines">214</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/router.cpp</code>
+                            <span class="locations__lines">92</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/router.cpp</code>
+                            <span class="locations__lines">106</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>Any unauthenticated remote client can request /logs, /status and /echo, because the router dispatches them before any auth check. /logs returns the tail of /tmp/server.log, which holds every logged request&#x27;s query parameters, the X-Forwarded-For value, and the response headers. Those headers include the Set-Cookie session_id minted for new visitors. An attacker can read other users&#x27; query-string secrets and freshly issued session IDs. The router later promotes a session to &quot;authenticated:admin&quot; when Basic auth succeeds on a request carrying that cookie, so a leaked ID can be hijacked once the victim authenticates. /status and /echo also disclose the docroot, CGI helper path and server banner. The proposal&#x27;s claim that complete response bodies are logged is inaccurate. Only response headers are logged, and admin handler routes are not logged. The /tmp symlink point is a separate local-only concern.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Put /logs behind the same admin authentication as /admin/*. Do not write Set-Cookie headers, credentials or other sensitive request data to the log, and redact query parameters. Remove docroot and helper paths from /status and /echo, or require authentication for them. Store logs in a protected directory with restrictive permissions, and open the log file with O_NOFOLLOW and mode 0600.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--medium" data-snyk-test="medium"
+                  data-severity="medium" data-search="zip slip in /admin/deploy_site: zip entry names used unsanitized in output path an authenticated admin (basic credentials or an admin session) can upload a zip to /admin/deploy_site whose entry names contain &quot;../&quot; or other traversal components. deploy_site() joins the raw entry name onto deploy_dir with no validation, and write_file() creates the file with fopen(&quot;wb&quot;). the admin can therefore write or overwrite any file the server process can write, outside the /deploy/ directory. this includes served content, application files and the cgi helper binary, which can lead to code execution as the server user. medium src/handlers/deploy.cpp src/handlers/deploy.cpp src/handlers/deploy.cpp serve/admin/index.html">
+                  <div class="label label--medium">
+                    <span class="label__text">medium severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">18</span>Zip Slip in /admin/deploy_site: ZIP entry names used unsanitized in output path</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>src/handlers/deploy.cpp</code>
+                            <span class="locations__lines">180</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/handlers/deploy.cpp</code>
+                            <span class="locations__lines">41</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/handlers/deploy.cpp</code>
+                            <span class="locations__lines">191</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>serve/admin/index.html</code>
+                            <span class="locations__lines">159</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>An authenticated admin (Basic credentials or an admin session) can upload a ZIP to /admin/deploy_site whose entry names contain &quot;../&quot; or other traversal components. deploy_site() joins the raw entry name onto deploy_dir with no validation, and write_file() creates the file with fopen(&quot;wb&quot;). The admin can therefore write or overwrite any file the server process can write, outside the /deploy/ directory. This includes served content, application files and the CGI helper binary, which can lead to code execution as the server user.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Reject entries that are absolute or contain &quot;..&quot; segments, or that have backslashes or NUL bytes. Build the target path, canonicalize it with realpath on the parent directory, and verify it is still under deploy_dir before writing. Open files with O_NOFOLLOW and skip symlink entries. Cap the total uncompressed size. Serve /deploy/ with a restrictive CSP or from a separate origin.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--low" data-snyk-test="low"
+                  data-severity="low" data-search="cleartext credentials written to stdout logs extract_username_password writes the raw authorization header and the base64-decoded &quot;user:password&quot; string to stdout for each basic-auth request that contains a colon. anyone who can read the server&#x27;s stdout or logs, such as operators, log aggregators or container log readers, can recover valid or attempted credentials without permission and reuse them. remove these log lines. low src/utils.cpp src/utils.cpp">
+                  <div class="label label--low">
+                    <span class="label__text">low severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">7</span>Cleartext credentials written to stdout logs</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>src/utils.cpp</code>
+                            <span class="locations__lines">130</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/utils.cpp</code>
+                            <span class="locations__lines">131</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>extract_username_password writes the raw Authorization header and the base64-decoded &quot;user:password&quot; string to stdout for each Basic-auth request that contains a colon. Anyone who can read the server&#x27;s stdout or logs, such as operators, log aggregators or container log readers, can recover valid or attempted credentials without permission and reuse them. Remove these log lines.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p class="no-fix-plan">Rift returned no fix plan for this finding.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--low" data-snyk-test="low"
+                  data-severity="low" data-search="reflected unescaped path in error pages (xss) and docroot disclosure any unauthenticated remote client can request a nonexistent (404) or unreadable-directory (403) path and receive an error page that embeds the canonicalised absolute filesystem path (server docroot) and raw request-path text. error_page() inserts this detail into html without escaping. browsers normally percent-encode &#x27;&lt;&#x27; and &#x27;&gt;&#x27; in url paths, so practical xss is limited to non-browser or lenient clients. the reliable effect is disclosure of the server&#x27;s absolute install/docroot path. low src/error_handling.cpp src/http/response.cpp src/handlers/static_files.cpp">
+                  <div class="label label--low">
+                    <span class="label__text">low severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">11</span>Reflected unescaped path in error pages (XSS) and docroot disclosure</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>src/error_handling.cpp</code>
+                            <span class="locations__lines">19</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/http/response.cpp</code>
+                            <span class="locations__lines">31</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/handlers/static_files.cpp</code>
+                            <span class="locations__lines">176</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>Any unauthenticated remote client can request a nonexistent (404) or unreadable-directory (403) path and receive an error page that embeds the canonicalised absolute filesystem path (server docroot) and raw request-path text. error_page() inserts this detail into HTML without escaping. Browsers normally percent-encode &#x27;&lt;&#x27; and &#x27;&gt;&#x27; in URL paths, so practical XSS is limited to non-browser or lenient clients. The reliable effect is disclosure of the server&#x27;s absolute install/docroot path.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>HTML-escape the detail string in http::error_page. The repo already has html_escape, which the autoindex and echo pages use. Stop reflecting the absolute filesystem path. Show only the request URI, or a generic message like the other error_page callers use.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+                <div class="card card--vuln card--finding severity--low" data-snyk-test="low"
+                  data-severity="low" data-search="type confusion: cgi dispatch downcasts by mutable metadata tag rather than actual object type an authenticated admin can call /admin/update_rule to retag a staticroute as cgi without changing the object. cgi_dispatch then static_casts the staticroute to cgiroute (undefined behavior) and calls execute(), which popen()s the object&#x27;s &#x27;directory&#x27; string as a shell command. because the two classes have the same layout, the &#x27;directory&#x27; string is read as &#x27;executable&#x27;. the impact is limited by two facts: the admin boundary already allows arbitrary command execution through add_rule?type&#x3D;cgi, and the tag-versus-object mismatch is a memory-safety and integrity flaw in the router. it does not give the admin new privilege. low src/handlers/cgi.cpp src/handlers/cgi.cpp src/handlers/admin.cpp src/cgi_rules.cpp">
+                  <div class="label label--low">
+                    <span class="label__text">low severity</span>
+                  </div>
+                
+                  <h2 class="card__title"><span class="card__num">17</span>Type confusion: CGI dispatch downcasts by mutable metadata tag rather than actual object type</h2>
+                
+                  <div class="card__section">
+                      <ul class="locations">
+                          <li class="locations__item">
+                            <code>src/handlers/cgi.cpp</code>
+                            <span class="locations__lines">21</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/handlers/cgi.cpp</code>
+                            <span class="locations__lines">24</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/handlers/admin.cpp</code>
+                            <span class="locations__lines">196</span>
+                          </li>
+                          <li class="locations__item">
+                            <code>src/cgi_rules.cpp</code>
+                            <span class="locations__lines">20</span>
+                          </li>
+                      </ul>
+                
+                    <hr/>
+                
+                    <h2>Description</h2>
+                    <p>An authenticated admin can call /admin/update_rule to retag a StaticRoute as CGI without changing the object. cgi_dispatch then static_casts the StaticRoute to CgiRoute (undefined behavior) and calls execute(), which popen()s the object&#x27;s &#x27;directory&#x27; string as a shell command. Because the two classes have the same layout, the &#x27;directory&#x27; string is read as &#x27;executable&#x27;. The impact is limited by two facts: the admin boundary already allows arbitrary command execution through add_rule?type&#x3D;cgi, and the tag-versus-object mismatch is a memory-safety and integrity flaw in the router. It does not give the admin new privilege.</p>
+                
+                    <h2>Fix plan</h2>
+                      <p>Remove the separate route_types() tag map and dispatch on the real object type. Use a virtual Route::execute, or dynamic_cast&lt;CgiRoute*&gt;, and check the result for null. If update_rule must change a rule&#x27;s type, have it build a new object of the correct class and replace the old one under proper synchronization.</p>
+                  </div><!-- .card__section -->
+                </div><!-- .card -->
+            </div>
+            <p class="no-match" id="rift-no-match">No finding matches that filter.</p>
+          </div>
+
+            <section class="layout-container" style="padding-top: 0;">
+              <h2 class="section-title">Attack surface <span class="section-title__note">files by finding count</span></h2>
+              <div class="surface-scroller">
+                <table class="surface">
+                  <tbody>
+                      <tr>
+                        <td><code>src/router.cpp</code></td>
+                        <td class="surface__count">12</td>
+                        <td class="surface__bar"><span style="width: 100%"></span></td>
+                      </tr>
+                      <tr>
+                        <td><code>src/handlers/admin.cpp</code></td>
+                        <td class="surface__count">10</td>
+                        <td class="surface__bar"><span style="width: 83%"></span></td>
+                      </tr>
+                      <tr>
+                        <td><code>src/request_logger.cpp</code></td>
+                        <td class="surface__count">7</td>
+                        <td class="surface__bar"><span style="width: 58%"></span></td>
+                      </tr>
+                      <tr>
+                        <td><code>src/handlers/static_files.cpp</code></td>
+                        <td class="surface__count">6</td>
+                        <td class="surface__bar"><span style="width: 50%"></span></td>
+                      </tr>
+                      <tr>
+                        <td><code>src/logging_sink.cpp</code></td>
+                        <td class="surface__count">4</td>
+                        <td class="surface__bar"><span style="width: 33%"></span></td>
+                      </tr>
+                      <tr>
+                        <td><code>src/mime_type_handler.cpp</code></td>
+                        <td class="surface__count">4</td>
+                        <td class="surface__bar"><span style="width: 33%"></span></td>
+                      </tr>
+                      <tr>
+                        <td><code>src/utils.cpp</code></td>
+                        <td class="surface__count">4</td>
+                        <td class="surface__bar"><span style="width: 33%"></span></td>
+                      </tr>
+                      <tr>
+                        <td><code>src/handlers/deploy.cpp</code></td>
+                        <td class="surface__count">3</td>
+                        <td class="surface__bar"><span style="width: 25%"></span></td>
+                      </tr>
+                      <tr>
+                        <td><code>src/http/request.cpp</code></td>
+                        <td class="surface__count">3</td>
+                        <td class="surface__bar"><span style="width: 25%"></span></td>
+                      </tr>
+                      <tr>
+                        <td><code>src/session_manager.cpp</code></td>
+                        <td class="surface__count">3</td>
+                        <td class="surface__bar"><span style="width: 25%"></span></td>
+                      </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+          <section class="layout-container" style="padding-top: 0;">
+            <h2 class="section-title">Reading this report</h2>
+            <div class="card caveats">
+              <ul>
+                <li><strong>Rift findings carry no stable identifiers.</strong> The output has no issue ID or
+                  fingerprint, so findings cannot be deduped against an issue history or compared run to run. An
+                  accepted risk reappears as new on the next scan.</li>
+                <li><strong>Severity is relative to the run, not absolute.</strong> Do not compare severity counts
+                  across two Rift runs or against <code>snyk test</code> and <code>snyk code test</code> severities.</li>
+                <li><strong>The scan reflects the working tree, not a commit.</strong> Uncommitted changes are
+                  included, so re-running against a clean checkout can give a different set of findings.</li>
+                  <li><strong>2 of 19 findings carry no fix plan</strong>
+                    (#07, #15). The remaining plans are reproduced verbatim as Rift wrote them.</li>
+                <li><strong><code>snyk rift test</code> is an early-access command.</strong> It requires
+                  <code>--experimental</code> and its output format may change before general availability.</li>
+              </ul>
+            </div>
+          </section>
+  </main><!-- .layout-stacked__content -->
+  <script>
+    (function () {
+      var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.card--finding'));
+      var search = document.getElementById('rift-filter');
+      var noMatch = document.getElementById('rift-no-match');
+      var severity = 'all';
+  
+      if (!chips.length || !cards.length) {
+        return;
+      }
+  
+      function apply() {
+        var term = ((search && search.value) || '').trim().toLowerCase();
+        var shown = 0;
+  
+        cards.forEach(function (card) {
+          var matchesSeverity = severity === 'all' || card.getAttribute('data-severity') === severity;
+          var haystack = card.getAttribute('data-search') || '';
+          var matchesTerm = !term || haystack.indexOf(term) !== -1;
+          var show = matchesSeverity && matchesTerm;
+  
+          card.style.display = show ? '' : 'none';
+          if (show) {
+            shown++;
+          }
+        });
+  
+        if (noMatch) {
+          noMatch.style.display = shown ? 'none' : 'block';
+        }
+      }
+  
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          severity = chip.getAttribute('data-filter');
+          chips.forEach(function (other) {
+            other.setAttribute('aria-pressed', String(other === chip));
+          });
+          apply();
+        });
+      });
+  
+      if (search) {
+        search.addEventListener('input', apply);
+      }
+    })();
+  </script>
+</body>
+
+</html>
