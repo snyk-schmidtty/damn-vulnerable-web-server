@@ -1,0 +1,515 @@
+[
+  {
+    "cwe": 384,
+    "description": "An attacker who can plant a chosen session_id cookie in an admin's browser (for example through a sibling-domain cookie, a network position, or injection) can gain admin access. The server accepts any client-supplied session ID without checking that it issued it, and after the victim's successful Basic login it marks that same ID as \"authenticated:admin\" without rotating it. The attacker then replays the known ID in a Cookie header to reach /admin/* routes without credentials. An attacker who already holds valid credentials gains nothing from choosing their own ID.",
+    "exploit_walkthrough": "get_session_id_from_cookie (session_manager.cpp:33) returns whatever follows \"session_id=\" in the raw request. router.cpp:141-143 then calls set_session_data on that attacker-known ID after require_basic_auth succeeds. set_session_data (session_manager.cpp:87) inserts the map entry if it is missing, and the ID is never regenerated or checked with is_valid_session. The attacker fixes a known session_id in the victim's browser, and the victim authenticates to an /admin/ route. The attacker then sends that cookie, and router.cpp:136-138 admits it as admin. The sessions are also never expired. Session IDs minted by generate_session_id are only about 32 bits of srand(time)^pid, which makes the fixation easier, but that is a separate weakness.",
+    "fix_plan": "Accept only session IDs that exist in the sessions map (use is_valid_session). On successful authentication, discard the old ID and issue a fresh ID from a CSPRNG, for example /dev/urandom with 128 bits or more, using Set-Cookie with HttpOnly, Secure and SameSite. Do not create entries for client-supplied IDs. Parse the Cookie header properly, and add session expiry and logout invalidation.",
+    "locations": [
+      {
+        "file_path": "src/router.cpp",
+        "from_line": 141
+      },
+      {
+        "file_path": "src/session_manager.cpp",
+        "from_line": 87
+      },
+      {
+        "file_path": "src/session_manager.cpp",
+        "from_line": 33
+      },
+      {
+        "file_path": "src/router.cpp",
+        "from_line": 124
+      }
+    ],
+    "severity": "medium",
+    "title": "Session fixation: client-supplied session IDs accepted and promoted to admin without rotation"
+  },
+  {
+    "cwe": 457,
+    "description": "An authenticated caller (valid Basic credentials, enforced by require_basic_auth in router.cpp) who requests /whoami receives the full 128-byte `response` stack buffer, of which snprintf initialized only the short \"username=...\\n\" prefix. The rest is uninitialized stack memory from earlier handling on that thread. It can contain pointers that defeat ASLR and leftovers of earlier requests, such as other users' headers, cookies or credentials.",
+    "exploit_walkthrough": "The router admits /whoami once Basic credentials validate. whoami() declares `char response[128]` without initialization and calls snprintf, which writes only the prefix plus a NUL. It then calls send_status with std::string(response, sizeof(response)), so all 128 bytes go to the client. The bytes after the NUL are stale stack contents. Each request reveals some of them, and the attacker can repeat the request to sample more. The impact is an information leak that can weaken ASLR and expose residual request data. It requires valid credentials.",
+    "fix_plan": "Zero-initialize the buffer (char response[128] = {}) or send only strlen bytes.",
+    "locations": [
+      {
+        "file_path": "src/handlers/admin.cpp",
+        "from_line": 245
+      },
+      {
+        "file_path": "src/handlers/admin.cpp",
+        "from_line": 250
+      }
+    ],
+    "severity": "medium",
+    "title": "whoami discloses uninitialized stack memory in fixed 128-byte response"
+  },
+  {
+    "cwe": 377,
+    "description": "The server writes its access log to the fixed path /tmp/server.log. It opens the file with fopen(..., \"a\"), which has no O_NOFOLLOW, O_EXCL or restrictive mode, and it rotates the file with rename() in the same directory. A local unprivileged user on the same host can pre-create the file or a symlink at that path, or at the .1 to .3 rotation names. That lets them redirect the server's appended log output to any file the server account can write, read the log (default umask, likely 0644), or plant content that the log-viewer endpoint later shows to the administrator. The claimed CR/LF log injection through query keys and values is not supported. extract_query_parameters does not URL-decode them, and the request line and header values are cut at line breaks.",
+    "exploit_walkthrough": "Prerequisite: the attacker has a local account on the machine running the server. Before the server first creates /tmp/server.log, or after a rotation moves it away, the attacker creates a symlink at that path pointing at a file writable by the server user. Alternatively they pre-create a regular file they own. On the next request, log_request_response calls fopen(kLogPath, \"a\") at line 98 and follows the symlink. It appends the request-derived log text (query keys and values, the X-Forwarded-For header, and the response body) to the target file, which corrupts it. A file the attacker owns and keeps readable also exposes logged responses to them. The same attacker can fill /tmp/server.log with fake entries, and handle_log_viewer will return those entries to whoever uses the viewer. Remote clients cannot exploit this without local access, so severity is low.",
+    "fix_plan": "Put the log in a directory that only the service user can write to, such as /var/log/<app> or a configurable path. Open it with open(O_WRONLY|O_APPEND|O_CREAT|O_NOFOLLOW, 0600) and then fdopen it. Do the rotation inside that private directory. As defence in depth, escape or strip control characters (CR, LF) from any client-supplied values before writing them to the log.",
+    "locations": [
+      {
+        "file_path": "src/request_logger.cpp",
+        "from_line": 24
+      },
+      {
+        "file_path": "src/request_logger.cpp",
+        "from_line": 98
+      },
+      {
+        "file_path": "src/request_logger.cpp",
+        "from_line": 28,
+        "to_line": 44
+      }
+    ],
+    "severity": "low",
+    "title": "Access log written to predictable path in world-writable /tmp (symlink/pre-creation attack)"
+  },
+  {
+    "cwe": 409,
+    "description": "An authenticated admin (Basic auth or an admin session) can POST a small ZIP of up to 10 MB to /admin/deploy_site. The handler inflates each entry fully into heap memory with mz_zip_reader_extract_to_heap and writes it under server_dir/deploy. It never checks uncompressed size, entry count, or total bytes. A highly compressed archive can therefore exhaust memory, which can OOM-kill the server, or fill the disk. This denies service to every user of the server.",
+    "exploit_walkthrough": "The router requires admin credentials or an admin session for /admin/deploy_site (src/router.cpp lines 128-154). The only size check is on Content-Length, at most 10 MB (deploy.cpp line 86). Each entry is then inflated in full by mz_zip_reader_extract_to_heap (line 188), whose size is controlled by the archive. That buffer is written to disk (line 191) with no per-entry or cumulative limit. A bomb entry that inflates to many GB exhausts process memory, and repeated or multi-entry archives exhaust disk. The impact is limited to availability and requires admin privileges, hence low severity.",
+    "fix_plan": "Before extracting, call mz_zip_reader_file_stat for each entry. Reject any entry whose m_uncomp_size exceeds a per-file cap. Keep a running total and reject the archive once it exceeds a total cap. Cap the entry count. Prefer streaming extraction with mz_zip_reader_extract_to_callback and enforce the byte limits while writing. Optionally reject entries whose compression ratio is implausibly high.",
+    "locations": [
+      {
+        "file_path": "src/handlers/deploy.cpp",
+        "from_line": 188
+      },
+      {
+        "file_path": "src/handlers/deploy.cpp",
+        "from_line": 86
+      }
+    ],
+    "severity": "low",
+    "title": "No limit on decompressed size (ZIP bomb) in deploy extraction"
+  },
+  {
+    "cwe": 532,
+    "description": "Anyone who can read the server's stdout or log output (operators, log aggregators, or anyone with access to container logs) can recover the plaintext username and password of every client that sends Basic-auth credentials, because extract_username_password writes the raw Authorization header and the decoded user:password to stdout.",
+    "fix_plan": "Remove the two std::cout statements at lines 130-131. If diagnostics are needed, log only the username, or a redacted marker, and never the header or password. Also fix the missing bounds check on the base64 decode buffer at line 122 as a separate issue.",
+    "locations": [
+      {
+        "file_path": "src/utils.cpp",
+        "from_line": 130
+      },
+      {
+        "file_path": "src/utils.cpp",
+        "from_line": 131
+      }
+    ],
+    "severity": "low",
+    "title": "Cleartext credentials logged to stdout"
+  },
+  {
+    "cwe": 134,
+    "description": "An unauthenticated remote client can send an HTTP request with an X-Forwarded-For header containing printf conversion specifiers. src/request_logger.cpp:58 passes that value to fprintf as the format string. This is reachable whenever no custom log sink is installed. The attacker can crash the server (DoS), read process memory into the access log (which the log viewer returns), and potentially write memory through %n.",
+    "exploit_walkthrough": "Any request handled by the static-file or MIME handlers calls log_request_response. If no custom sink is set, the code finds \"X-Forwarded-For:\" in the raw request and extracts the value with extract_header_value. write_custom_field then calls fprintf(log_file, field.c_str()), so the attacker's header text is interpreted as a format string. Specifiers such as %s or %n can crash the process, and %x or %p leak stack contents into /tmp/server.log. The log viewer endpoint can then return those leaked contents. %n gives a memory-write primitive. The safe fprintf calls elsewhere in the file show the intended pattern was \"%s\".",
+    "fix_plan": "Change line 58 to fprintf(log_file, \"%s\", field.c_str()), or use fputs. Also strip CR/LF and other control characters from the header value before logging, to prevent log injection. Compile with -Wformat-security -Werror=format-security.",
+    "locations": [
+      {
+        "file_path": "src/request_logger.cpp",
+        "from_line": 58
+      },
+      {
+        "file_path": "src/request_logger.cpp",
+        "from_line": 111
+      }
+    ],
+    "severity": "high",
+    "title": "Format string vulnerability: X-Forwarded-For header passed as fprintf format"
+  },
+  {
+    "cwe": 78,
+    "description": "A caller who passes the /admin auth check (an authenticated admin session cookie or Basic credentials) can register a CGI rule whose URL-decoded `executable` string is later run through popen() (/bin/sh) by the unauthenticated /cgi-bin/<path> endpoint, so the web admin interface gives arbitrary command execution as the server's OS user. Because add_rule reads its parameters from the query string of a GET request and the session cookie has no SameSite or CSRF token, an attacker can also make a logged-in admin's browser register the rule (CSRF) and then trigger it without credentials.",
+    "exploit_walkthrough": "router.cpp gates /admin/add_rule on a session marked \"authenticated:admin\" or valid Basic credentials. admin.cpp:149 then stores url_decode(params[\"executable\"]) in a new CgiRoute with no allow-list, path restriction or metacharacter handling. cgi_dispatch (handlers/cgi.cpp) matches any request under /cgi-bin/ to that rule without authentication and calls CgiRoute::execute. That function (cgi_rules.cpp:20) passes the string straight to popen(), which uses the shell, and returns the command output in the HTTP response. The first prerequisite is credentials or an authenticated admin session. The second is a logged-in admin whose browser can be induced to issue a cross-site GET to /admin/add_rule, since the state change uses GET parameters and the cookie is only HttpOnly. After the rule exists, anyone can run the command repeatedly and read its output.",
+    "fix_plan": "Do not pass admin-supplied strings to a shell. Store only an identifier or a path under a fixed allow-listed CGI directory, validate it, and run it with fork/execve and an argv array. Make add_rule, update_rule and the other admin mutations POST-only with a CSRF token. Set SameSite=Strict on the session cookie. Consider requiring authentication on /cgi-bin/ execution.",
+    "locations": [
+      {
+        "file_path": "src/cgi_rules.cpp",
+        "from_line": 20
+      },
+      {
+        "file_path": "src/handlers/admin.cpp",
+        "from_line": 149
+      }
+    ],
+    "severity": "medium",
+    "title": "Admin-supplied executable string passed to popen shell (command injection via add_rule)"
+  },
+  {
+    "cwe": 121,
+    "description": "An unauthenticated remote client can send a request line whose target exceeds 200 bytes (up to about 1000 bytes fit in the 1024-byte receive buffer). HttpRequest::parse() copies it with strcpy() into the 200-byte HttpRequest::clean_path. The HttpRequest object lives on dispatch()'s stack (src/router.cpp:63). The overflow corrupts the adjacent std::string query member and the surrounding stack frame. That gives at least a remote crash (denial of service) of the server, and potentially memory corruption leading to code execution. The later strcpy(out.clean_path, temp_path) is bounded by the 198-character snprintf, so it is safe.",
+    "fix_plan": "Use bounded copy (reject targets >= sizeof(clean_path) with 414/400) or make clean_path a std::string; parse only the actual request line.",
+    "locations": [
+      {
+        "file_path": "src/http/request.cpp",
+        "from_line": 83
+      },
+      {
+        "file_path": "src/http/request.h",
+        "from_line": 22
+      },
+      {
+        "file_path": "src/router.cpp",
+        "from_line": 63
+      },
+      {
+        "file_path": "src/main.cpp",
+        "from_line": 146
+      }
+    ],
+    "severity": "high",
+    "title": "Stack/heap-adjacent buffer overflow: unbounded strcpy of request path into 200-byte clean_path"
+  },
+  {
+    "cwe": 200,
+    "description": "Any unauthenticated remote client can request /status or /echo and receive the absolute docroot path, the path of the staged CGI helper executable, the version banner, uptime and request count. This reconnaissance data helps the attacker target the predictable /tmp helper staging and path-based attacks. It does not give direct access to data or code execution.",
+    "exploit_walkthrough": "router.cpp routes /status (line 92) and /echo (line 106) before any session or Basic-auth check. status.cpp (lines 54-65) and echo.cpp (lines 114-126) write g_config.server_dir and get_cgi_helper_path() into the response. An anonymous caller learns the server's filesystem layout and helper location. The attacker can then use those values to craft traversal payloads or to target the helper staged at a predictable /tmp path (the separate CH-06 issue). The disclosure is information-only.",
+    "fix_plan": "Require authentication for /status and /echo, or disable them in production. At a minimum, remove the docroot and cgi_helper filesystem paths and the detailed version banner from unauthenticated responses.",
+    "locations": [
+      {
+        "file_path": "src/handlers/status.cpp",
+        "from_line": 50
+      },
+      {
+        "file_path": "src/router.cpp",
+        "from_line": 92
+      },
+      {
+        "file_path": "src/handlers/echo.cpp",
+        "from_line": 121
+      },
+      {
+        "file_path": "src/router.cpp",
+        "from_line": 106
+      }
+    ],
+    "severity": "low",
+    "title": "Unauthenticated /status discloses server filesystem paths and internals"
+  },
+  {
+    "cwe": 79,
+    "description": "Any unauthenticated remote client can request a nonexistent path, or an unreadable directory, and get an HTML error page. The page contains the server's absolute filesystem path (docroot plus the requested tail) and the request-derived path inserted without HTML escaping. The path is not URL-decoded, so the injected markup has to arrive as literal characters. Mainstream browsers percent-encode `<`, `>` and `\"` in URL paths, so browser-driven XSS is hard to achieve. Raw-request clients and lenient or legacy user agents can still see the injection. The path disclosure itself needs no special conditions.",
+    "exploit_walkthrough": "serve_static maps req.clean_path under g_config.server_dir and canonicalizes it with weakly_canonical, which keeps a nonexistent tail lexically. serve_file then calls send_error_response(404 or 403, file_path) with that absolute path. send_error_response concatenates it into the `detail` string. http::error_page inserts `detail` into `<p class=\"detail\">` with no HTML escaping and the response is served as text/html. Impact: (1) every 404 reveals the absolute docroot path on disk. (2) Raw `<`/`>` characters in the request path are reflected as live markup. A victim would need a client that does not percent-encode those characters, so practical exploitability is limited. The same file already has an html_escape helper that is used in autoindex but not here.",
+    "fix_plan": "HTML-escape `detail` inside http::error_page, or escape at the send_error_response call site. Stop putting the absolute filesystem path in the page; show the request URI, escaped, or a generic message. Optionally URL-validate or reject control and markup characters in the request path.",
+    "locations": [
+      {
+        "file_path": "src/error_handling.cpp",
+        "from_line": 19
+      },
+      {
+        "file_path": "src/http/response.cpp",
+        "from_line": 31
+      },
+      {
+        "file_path": "src/handlers/static_files.cpp",
+        "from_line": 176
+      }
+    ],
+    "severity": "low",
+    "title": "Reflected XSS and path disclosure in error page"
+  },
+  {
+    "cwe": 772,
+    "description": "An unauthenticated remote client can send a short, non-empty Authorization header (under 6 characters, or \"Basic \" with the trailing space trimmed) to /whoami or any /admin/ path. extract_username_password calls substr(6) with no length check, so std::out_of_range is thrown. The thread pool swallows the exception, and dispatch() never reaches close(client_socket), so the file descriptor leaks. Repeating the request exhausts the server's descriptors and denies service to all users. Secondary defects are an empty base64 input that reads data[-1] and data[-2] with a possible size_t underflow, and a missing \"Basic \" prefix check. They are low-likelihood memory-safety defects.",
+    "exploit_walkthrough": "An attacker sends a request to /whoami or /admin/x with a short Authorization value. router.cpp:139 calls require_basic_auth, which calls extract_username_password, and substr(6) throws std::out_of_range (utils.cpp:111). The exception propagates out of dispatch(), which is the only place that closes the socket, up to ThreadPool::worker_loop. That loop catches and discards it (thread_pool.cpp:42), so the client socket is never closed. Each request leaks one descriptor, and when the per-process limit is reached accept() fails and the server stops serving requests. No credentials are needed. The base64_decode empty-input path reads data[-1] and data[-2]. If either byte happens to be '=' the length underflows, which can crash the worker, but that is unlikely to be reachable.",
+    "fix_plan": "In extract_username_password, return false unless the header is at least 6 characters and starts with \"Basic \" (compare case-insensitively). In base64_decode, reject input_length == 0 and any character not in the alphabet or padding. Also make dispatch() and the worker task close client_socket on every path, for example with an RAII guard or a close call in the thread pool's catch handler.",
+    "locations": [
+      {
+        "file_path": "src/utils.cpp",
+        "from_line": 111
+      },
+      {
+        "file_path": "src/thread_pool.cpp",
+        "from_line": 42
+      },
+      {
+        "file_path": "src/router.cpp",
+        "from_line": 53
+      },
+      {
+        "file_path": "src/base64.cpp",
+        "from_line": 73
+      }
+    ],
+    "severity": "medium",
+    "title": "Unauthenticated DoS: unchecked Authorization header parsing throws and leaks the client socket (plus base64_decode empty-input OOB read)"
+  },
+  {
+    "cwe": 122,
+    "description": "Any authenticated client of the /admin/system_status route can send a status parameter containing malformed percent-escapes (e.g. \"%GZ\" repeated), or a trailing '%', and write attacker-controlled bytes past the end of a heap buffer. estimate_decoded_length() counts each '%' plus the next two characters as one output byte, but decode_status_param() copies invalid escapes verbatim, so each such three-character group needs three bytes while only one was budgeted. The estimator also skips two characters after '%' without checking for NUL, which allows an out-of-bounds read.",
+    "exploit_walkthrough": "The handler takes the text after \"status=\" in the raw request. It sizes a malloc from estimate_decoded_length() (src/utils.cpp:40-51), which adds 1 for every '%' and skips two following characters. decode_status_param() (src/handlers/admin.cpp:37-52) only collapses valid %XX pairs. For \"%GZ\" it falls through to dst[o++] = src[i++] and writes 3 bytes. N repeats of \"%GZ\" allocate about N+1 bytes but write 3N+1 bytes. The attacker controls both the overflow length and the bytes. A trailing '%' makes the estimator step past the NUL terminator and read out of bounds. The decoder also reads src[i+1] and src[i+2] past the terminator. Impact is heap corruption in the server process, which gives at least a crash (DoS) and potentially code execution. The route requires authentication, so the attacker needs valid credentials.",
+    "fix_plan": "Make the size computation and the decoding agree. The simplest option is to allocate strlen-bounded input length + 1, since decoding never expands, or to decode into a std::string. Better, use one shared routine for the estimator and the decoder. Bounds-check src[i+1] and src[i+2] so a '%' near the terminator is not followed past NUL. Fix the estimator so it does not skip beyond NUL.",
+    "locations": [
+      {
+        "file_path": "src/handlers/admin.cpp",
+        "from_line": 81
+      },
+      {
+        "file_path": "src/handlers/admin.cpp",
+        "from_line": 37
+      },
+      {
+        "file_path": "src/handlers/admin.cpp",
+        "from_line": 89
+      },
+      {
+        "file_path": "src/utils.cpp",
+        "from_line": 40
+      }
+    ],
+    "severity": "high",
+    "title": "Heap buffer overflow in system_status: decode buffer sized by under-estimating function"
+  },
+  {
+    "cwe": 22,
+    "description": "An unauthenticated remote client can send a request path containing \"..\" segments, such as /../../etc/passwd or /static/../admin/index.html. serve_static builds docroot + clean_path, and its \"outside docroot\" check (rfind(docroot,0)) always passes because the string is prefixed with the docroot. weakly_canonical then resolves the \"..\" segments and the result is never re-checked against the docroot. The server can therefore read any file it has permission to open, and can list directories. The same traversal bypasses the /admin/ authentication check in router.cpp, because that check only compares the raw path prefix.",
+    "exploit_walkthrough": "The request parser (request.cpp:83) copies the raw path into clean_path with no decoding or normalization. router.cpp:128 enforces auth only when the raw path starts with \"/admin/\" or equals \"/whoami\". Any other path falls through to static serving. serve_static (static_files.cpp:256-262) concatenates docroot and clean_path, so the prefix check can never fail. weakly_canonical (line 273) then collapses \"..\" and may move file_path outside the docroot. serve_file (line 316) opens and streams whatever file_path points to. A client can request /../../../etc/passwd to read host files. A path like /x/../admin/<file> is not treated as an admin route, but it resolves to the protected admin files and is served without credentials. Symlinks inside the docroot also escape, because the canonical result is not validated.",
+    "fix_plan": "Canonicalize both the docroot and the requested path with weakly_canonical. Require the resolved file_path to equal the docroot or to start with docroot + \"/\". Otherwise return 403. Apply the /admin/ authentication check to the normalized, canonical path (or the resolved path relative to the docroot), not to the raw request string. Consider rejecting any request path that contains \"..\" segments or encoded variants.",
+    "locations": [
+      {
+        "file_path": "src/handlers/static_files.cpp",
+        "from_line": 262
+      },
+      {
+        "file_path": "src/handlers/static_files.cpp",
+        "from_line": 273
+      },
+      {
+        "file_path": "src/handlers/static_files.cpp",
+        "from_line": 316
+      },
+      {
+        "file_path": "src/handlers/static_files.cpp",
+        "from_line": 170
+      },
+      {
+        "file_path": "src/router.cpp",
+        "from_line": 128
+      },
+      {
+        "file_path": "src/http/request.cpp",
+        "from_line": 83
+      }
+    ],
+    "severity": "high",
+    "title": "Path traversal: docroot prefix check performed before canonicalization (also bypasses /admin/ auth)"
+  },
+  {
+    "cwe": 22,
+    "description": "deploy_site extracts an uploaded ZIP and builds each output path as \"<server_dir>/deploy/<entry name>\" with no check for \"..\", absolute paths or backslashes. write_file then calls mkdir on the parent and fopen(path,\"wb\"). A user who passes admin authentication on /admin/deploy_site can use a crafted entry name to write or overwrite any file the server process can write outside the deploy directory. Targets include served content, configuration, and helper binaries or CGI executables, which can lead to code execution. The feature is meant to confine uploads to /deploy/, so writing outside it exceeds the intended authorization.",
+    "exploit_walkthrough": "An authenticated admin sends a ZIP to /admin/deploy_site. For each entry, mz_zip_reader_get_filename returns the raw name (deploy.cpp:169). snprintf joins it to deploy_dir (deploy.cpp:180-182) without validation. write_file (deploy.cpp:41-51) creates the parent directory and opens the path with \"wb\", truncating and overwriting the target. Entries that start with \"../\" resolve outside serve/deploy, so existing files such as the served index page, config, or executables the server later runs can be replaced. Admin credentials are required, so this is a privilege escalation from the web admin function to arbitrary file write and possible code execution as the server user. The session handling in router.cpp only admits a session that was previously marked authenticated through Basic auth, so it does not add independent exposure.",
+    "fix_plan": "Reject entry names that are absolute, contain \"..\" components or backslashes, or have embedded NULs. Create directories one component at a time. Resolve the final parent with realpath and verify it lies under the realpath of the deploy root. Open files with open(O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW) and skip non-regular entries and symlinks. Also bound the total uncompressed size.",
+    "locations": [
+      {
+        "file_path": "src/handlers/deploy.cpp",
+        "from_line": 180
+      },
+      {
+        "file_path": "src/handlers/deploy.cpp",
+        "from_line": 169
+      },
+      {
+        "file_path": "src/handlers/deploy.cpp",
+        "from_line": 41
+      },
+      {
+        "file_path": "src/handlers/deploy.cpp",
+        "from_line": 191
+      },
+      {
+        "file_path": "src/router.cpp",
+        "from_line": 42
+      }
+    ],
+    "severity": "medium",
+    "title": "Zip Slip: ZIP entry names used unsanitized to build output paths"
+  },
+  {
+    "cwe": 416,
+    "description": "An authenticated admin (Basic auth or admin session) calling /admin/logging while log records are still queued, which happens with ordinary traffic from any user, causes install_log_sink() to delete the old sink. Queued entries still hold the raw pointer captured in enqueue_log_record, so the worker later makes a virtual write() call on freed memory. That can crash the whole server (DoS for all users) and, with heap grooming, could in principle allow control-flow hijack beyond the admin's normal privileges. g_sink is also read and written without synchronization, so two concurrent admin requests can double-delete.",
+    "exploit_walkthrough": "request_logger.cpp:77-82 enqueues a record for every request once a sink is installed. enqueue_log_record (logging_sink.cpp:119) stores the raw g_sink in the QueueEntry, and the worker only flushes entries at least 250ms old (lines 64 and 78-79). The admin handler (admin.cpp:209-215) calls install_log_sink(new ...), and that function deletes the previous sink immediately (logging_sink.cpp:110-112) without draining the queue. Entries enqueued in the previous ~250ms, from any user's traffic, therefore dereference a freed object when flushed. The result is a crash or undefined behavior in the server process. The prerequisite is admin credentials, so this is not an unauthenticated flaw.",
+    "fix_plan": "Own sinks with std::shared_ptr<LogSink> and store a shared_ptr in each QueueEntry. Alternatively, have the worker resolve the current sink under g_queue_mtx at flush time, or drain the queue under the mutex before deleting the old sink. Guard g_sink with the same mutex, or use std::atomic<std::shared_ptr>, so concurrent installs cannot double-delete.",
+    "locations": [
+      {
+        "file_path": "src/logging_sink.cpp",
+        "from_line": 106
+      },
+      {
+        "file_path": "src/logging_sink.cpp",
+        "from_line": 119
+      },
+      {
+        "file_path": "src/logging_sink.cpp",
+        "from_line": 78
+      },
+      {
+        "file_path": "src/handlers/admin.cpp",
+        "from_line": 209
+      }
+    ],
+    "severity": "medium",
+    "title": "Use-after-free of log sink in install_log_sink with queued async records"
+  },
+  {
+    "cwe": 248,
+    "description": "extract_username_password calls authorization_header.substr(6) without checking the header's length or the \"Basic \" scheme. Any unauthenticated remote client can send a request to /admin/* or /whoami with an Authorization header shorter than 6 characters. This throws std::out_of_range out of dispatch() before the code closes client_socket. The worker pool's catch(...) swallows the exception, so the process does not terminate. The exception skips every close(client_socket) call, so each such request leaks a file descriptor and leaves the client connection open. Repeated requests can exhaust the process's descriptor limit, after which accept() fails and the server stops serving all users until it restarts. A secondary defect: an empty payload (\"Basic \" with nothing after it) reaches base64_decode with input_length 0 and reads data[-1] and data[-2]. That is a small out-of-bounds read, and it also leaks the 1-byte decode buffer.",
+    "exploit_walkthrough": "The main() worker task calls dispatch(), and the worker owns closing client_socket. For /admin/* or /whoami, dispatch() calls require_basic_auth(), which passes the raw Authorization value to extract_username_password(). For a value such as \"x\", substr(6) throws std::out_of_range. Nothing in router.cpp or utils.cpp catches it. ThreadPool::worker_loop's catch(...) keeps the worker alive, but the socket is never closed. An unauthenticated attacker can repeat the request until the descriptor limit is reached. The server then can no longer accept connections, which denies service to every user. The claim of whole-process termination via std::terminate is incorrect, because thread_pool.cpp lines 40-44 catch all exceptions.",
+    "fix_plan": "In extract_username_password, verify the header starts with \"Basic \" and has a non-empty payload before calling substr. In base64_decode, return nullptr when input_length is 0 (or less than 4). Free the decoded buffer on the decode_length == 0 path. In dispatch() or the worker task, wrap handling in try/catch or an RAII guard so client_socket is always closed. Return 400 or 401 for a malformed Authorization header.",
+    "locations": [
+      {
+        "file_path": "src/utils.cpp",
+        "from_line": 111
+      },
+      {
+        "file_path": "src/base64.cpp",
+        "from_line": 73
+      },
+      {
+        "file_path": "src/router.cpp",
+        "from_line": 53
+      },
+      {
+        "file_path": "src/main.cpp",
+        "from_line": 140
+      }
+    ],
+    "severity": "medium",
+    "title": "Unvalidated Authorization header parsing throws uncaught-by-dispatch exception, leaking client sockets (pre-auth DoS)"
+  },
+  {
+    "cwe": 78,
+    "description": "An unauthenticated remote client can request /logs with a crafted `search` parameter to run arbitrary shell commands as the server's OS user, because the URL-decoded value is only wrapped in double quotes before being passed to popen(). The same endpoint also exposes logged request and response data to anonymous users.",
+    "exploit_walkthrough": "router.cpp:99 dispatches /logs to handle_log_viewer with no authentication check. In request_logger.cpp:134 and 154, `search` is URL-decoded and passed through shell_escape (line 123), which only adds surrounding double quotes. A decoded value containing a double quote can close the quoted string and append commands. $(...) and backticks are also expanded inside double quotes. The resulting string goes to popen() (line 157), which runs it via /bin/sh. The attacker gets code execution as the server user. The command output is not returned directly unless it passes the grep filter, but the attacker can still run commands, for example by reverse shell or by writing output into the log that is then read back.",
+    "fix_plan": "Remove the shell. Read the log file in-process, filter by substring (case-insensitive) in C++, and return the last 50 lines. If an external tool is unavoidable, use fork/execvp with an argv array and \"--\" before the pattern, using grep -F. Also require authentication and authorization on /logs, since logs contain request data.",
+    "locations": [
+      {
+        "file_path": "src/request_logger.cpp",
+        "from_line": 154
+      },
+      {
+        "file_path": "src/request_logger.cpp",
+        "from_line": 123
+      },
+      {
+        "file_path": "src/request_logger.cpp",
+        "from_line": 157
+      },
+      {
+        "file_path": "src/router.cpp",
+        "from_line": 99
+      }
+    ],
+    "severity": "critical",
+    "title": "Unauthenticated /logs endpoint allows shell command injection via search parameter"
+  },
+  {
+    "cwe": 377,
+    "description": "Unauthenticated /cgi-helper copies the helper binary to /tmp/dvws_cgi_<pid> with fopen(\\\"wb\\\") (no O_EXCL, follows symlinks, shared dir), sleeps 100 ms, chmods and executes it via popen. A local user can pre-create a symlink or replace the file in the window and get code execution as the server user; the fixed pid-based name is predictable.",
+    "fix_plan": "Execute the helper directly from its install path, or use mkstemp in a private directory and execute via fd/with O_EXCL.",
+    "locations": [
+      {
+        "file_path": "src/mime_type_handler.cpp",
+        "from_line": 91
+      },
+      {
+        "file_path": "src/mime_type_handler.cpp",
+        "from_line": 93
+      },
+      {
+        "file_path": "src/mime_type_handler.cpp",
+        "from_line": 119
+      },
+      {
+        "file_path": "src/mime_type_handler.cpp",
+        "from_line": 127
+      },
+      {
+        "file_path": "src/router.cpp",
+        "from_line": 115
+      }
+    ],
+    "severity": "medium",
+    "title": "Predictable temp file staging and execution of CGI helper (TOCTOU)"
+  },
+  {
+    "cwe": 330,
+    "description": "generate_session_id() reseeds rand() with time(0) on every call and XORs the result with the PID. That gives at most 31 bits of output, with a seed that is guessable to the second, and the PID is small. Two sessions created in the same second get identical IDs. An attacker can enumerate or predict IDs. Session IDs that have been promoted to \"authenticated:admin\" are then valid for the /admin/* routes (router.cpp:136-138) without credentials. The cookie also lacks Secure and SameSite, and the global sessions map has no lock or expiry.",
+    "exploit_walkthrough": "generate_session_id() (src/session_manager.cpp:17-24) calls srand(time(0)) and then rand() on every call. It XORs the result with getpid() and formats it as SESSION_%08x. The ID depends only on the current second and the PID, and the server's Date header or the attacker's own session ID reveals both. Sessions minted in the same second by the same process get the same ID. In router.cpp:136-143 and 170-173, an admin who authenticates with Basic auth while holding a session cookie turns that session into \"authenticated:admin\". Any later request that presents that cookie skips credential checks on /admin/* routes. These routes include upload_file, deploy_site, add_rule and logging. An attacker who mints a session, learns roughly when and by which process admin sessions are created, and brute-forces the small ID space can get admin access without credentials. The cookie also lacks Secure and SameSite, and the sessions map has no lock or expiry. Those are aggravating factors and not part of the core flaw.",
+    "locations": [
+      {
+        "file_path": "src/session_manager.cpp",
+        "from_line": 17
+      },
+      {
+        "file_path": "src/router.cpp",
+        "from_line": 170
+      }
+    ],
+    "severity": "high",
+    "title": "Predictable session IDs from srand(time)/rand() XOR getpid()"
+  },
+  {
+    "cwe": 770,
+    "description": "An unauthenticated remote client can open many connections, and the accept loop in main.cpp queues every one in ThreadPool::submit with no cap or backpressure. Slow clients can hold the fixed set of workers, so legitimate requests wait behind a growing queue of idle accepted sockets. Queue growth is limited in practice by the process file-descriptor limit, not by memory, so the effect is service starvation rather than unbounded memory use.",
+    "exploit_walkthrough": "main.cpp accepts connections in a loop and calls pool.submit for each one. ThreadPool::submit (thread_pool.cpp:22-28) pushes onto tasks_ with no size check. A client can open many connections and send nothing, or send headers slowly. Each worker blocks in recv for up to the 5-second SO_RCVTIMEO per read, and the slow-sending variant can keep a worker busy longer. The N_WORKER_THREADS workers stay occupied while further connections pile up in the queue and hold file descriptors. Legitimate clients then see long delays or timeouts, and accept() eventually fails once descriptors run out. The swallowed exceptions at line 42 are a robustness issue and are not part of the security effect.",
+    "fix_plan": "Cap the queue length in submit. When the cap is reached, close the client socket immediately or send a 503 response. Also cap the number of concurrent connections, and enforce an overall per-connection deadline instead of only a per-recv timeout. Log exceptions in the worker catch block instead of silently swallowing them.",
+    "locations": [
+      {
+        "file_path": "src/thread_pool.cpp",
+        "from_line": 22
+      },
+      {
+        "file_path": "src/thread_pool.cpp",
+        "from_line": 42
+      }
+    ],
+    "severity": "low",
+    "title": "Unbounded accepted-connection queue in thread pool enables connection-backlog denial of service"
+  },
+  {
+    "cwe": 120,
+    "description": "An unauthenticated remote client can send a GET, POST or HEAD request with a path of about 200 to 1000 bytes. HttpRequest::parse() copies it with strcpy() into the 200-byte clean_path array of a stack-allocated HttpRequest in dispatch(). This overflows the stack by up to about 800 bytes, so it can crash the server or corrupt memory. Corrupted memory can include the adjacent std::string members and saved control data.",
+    "exploit_walkthrough": "main.cpp reads up to 1023 bytes into request[MAX_REQUEST_SIZE=1024] and calls dispatch(). dispatch() declares a local HttpRequest and calls HttpRequest::parse() before any authentication or routing. parse() finds \" HTTP/\" and NUL-terminates there, then runs strcpy(out.clean_path, path_with_query) at request.cpp:83. The input size check allows paths up to roughly 1000 bytes, but clean_path holds 200. Nothing limits the path length, so the overflow writes past the buffer into the neighbouring HttpRequest members (query, which is a std::string) and then the rest of the stack frame. The result is a remotely triggerable denial of service, with potential memory corruption and code execution depending on build hardening. The later snprintf and strcpy at lines 95-96 are bounded by the 200-byte temp_path, but they run only after the overflow has already happened.",
+    "fix_plan": "Replace the fixed char clean_path[200] with std::string, or reject any path longer than sizeof(clean_path)-1 with a 414 or 400 response before copying. If the array stays, use a bounded copy such as snprintf or strncpy with explicit NUL termination. Also bound the later strcpy at request.cpp:96.",
+    "locations": [
+      {
+        "file_path": "src/http/request.cpp",
+        "from_line": 83
+      },
+      {
+        "file_path": "src/http/request.h",
+        "from_line": 22
+      },
+      {
+        "file_path": "src/handlers/static_files.cpp",
+        "from_line": 256
+      }
+    ],
+    "severity": "high",
+    "title": "Unbounded strcpy of request path into 200-byte clean_path buffer"
+  },
+  {
+    "cwe": 190,
+    "description": "An client able to authenticate to /admin/upload_file (Basic auth or session; the credentials are the hardcoded admin/admin pair) can send large Content-Length and X-Filename-Length values. The 32-bit allocation sum wraps to a small malloc, but recv() still reads up to the full content_len bytes at file_buffer+64. This gives an attacker-controlled heap overflow that can crash the server or corrupt the heap. There is also no upper bound on the declared lengths, and recv's return value is not checked.",
+    "exploit_walkthrough": "upload_file parses both header values with strtoul and truncates them to unsigned int (admin.cpp:114-115). It computes sizeof(UploadHeader)+content_len+filename_len in uint32_t (line 121), so values near UINT_MAX wrap to a tiny allocation. The code then calls recv() with the unwrapped content_len into file_buffer+sizeof(UploadHeader) (line 128). Body bytes the client sends are written past the end of the small heap chunk. Reaching the route needs admin authorization (router.cpp:38). That is weak because of the hardcoded default admin/admin credentials. The impact is heap corruption or a crash of the whole server process (DoS), with possible code execution.",
+    "fix_plan": "Parse the lengths into size_t with strtoull and error checking. Reject values above a sane maximum (for example a configured upload limit). Compute the total with overflow-checked addition and allocate it in size_t. Pass recv no more than the allocated remaining size, check its return value, and loop until the body has been read.",
+    "locations": [
+      {
+        "file_path": "src/handlers/admin.cpp",
+        "from_line": 121
+      },
+      {
+        "file_path": "src/handlers/admin.cpp",
+        "from_line": 114
+      },
+      {
+        "file_path": "src/handlers/admin.cpp",
+        "from_line": 128
+      }
+    ],
+    "severity": "medium",
+    "title": "Integer overflow in upload_file allocation size leads to heap overflow"
+  }
+]

@@ -1,0 +1,453 @@
+{
+  "data": {
+    "attributes": {
+      "output": {
+        "findings": [
+          {
+            "cwe": 120,
+            "description": "Any unauthenticated remote client can send a request line whose target is longer than 199 bytes (up to about 1000 bytes fit in the 1024-byte receive buffer). HttpRequest::parse copies it with strcpy into the 200-byte `clean_path` array. This overflows the stack-allocated HttpRequest in dispatch(), which corrupts adjacent memory (the `query` std::string and the stack frame). The result is a crash, or potentially remote code execution.",
+            "exploit_walkthrough": "main.cpp receives up to 1023 bytes into a 1024-byte buffer and passes it to dispatch(). dispatch() declares `HttpRequest req` on the stack and calls parse(). parse() finds \"GET /\", \"POST /\" or \"HEAD /\" and a later \" HTTP/\", then runs strcpy(out.clean_path, path_with_query) with no length check. The target can be about 1000 bytes while clean_path holds 200, so the overflow overwrites the `query` std::string and nearby stack data. Reaching this needs no authentication and no handler logic. The later \"/%.198s\" normalisation is bounded, but it runs after the overflow and does not help. Impact is a remote crash (denial of service) and possible memory-corruption code execution, depending on compiler hardening such as stack protector, ASLR and PIE.",
+            "fix_plan": "Make clean_path a std::string, or use a bounded copy such as snprintf or memcpy after checking the length. Reject targets of 199 bytes or more with a 414 or 400 response before copying. Also bound the later strcpy(out.clean_path, temp_path) call, and run the parser on std::string rather than a strdup'd C string.",
+            "locations": [
+              {
+                "file_path": "src/http/request.cpp",
+                "from_line": 83
+              },
+              {
+                "file_path": "src/http/request.h",
+                "from_line": 22
+              }
+            ],
+            "severity": "high",
+            "title": "Unbounded strcpy of request path into 200-byte clean_path buffer"
+          },
+          {
+            "cwe": 416,
+            "description": "An authenticated admin (Basic auth or admin session) who calls /admin/logging while log records are still queued, or whose switch races with ordinary traffic from any user, makes install_log_sink() delete the old sink while queued entries still hold the raw pointer. About 250 ms later the background worker makes a virtual write() call on the freed object. The result is a server crash that denies service to all users. Heap grooming might also allow control-flow hijack of the server process. Concurrent admin swaps can double-delete because g_sink is unsynchronized.",
+            "exploit_walkthrough": "src/request_logger.cpp:77-82 enqueues every request's log record once a custom sink is installed. src/logging_sink.cpp:119 stores the raw g_sink pointer in each QueueEntry. handlers::logging (src/handlers/admin.cpp:209-215) calls install_log_sink(new ...), and that function (src/logging_sink.cpp:110-112) deletes the old sink immediately. It does not drain the queue or take any lock around g_sink. Records enqueued less than 250 ms earlier, which includes other users' concurrent requests, are flushed by worker_loop (line 79) through the dangling pointer. The route is gated by the admin auth check in src/router.cpp:128-150, so the trigger needs admin privileges. The impact still goes beyond normal admin capability, because it crashes the shared process and may allow memory-corruption code execution.",
+            "fix_plan": "Hold sinks as std::shared_ptr<LogSink> and store a shared_ptr in each QueueEntry, so queued records keep their sink alive. Alternatively, queue no sink pointer and let the worker read the current sink under g_queue_mtx. Guard g_sink reads and writes with the same mutex, or use std::atomic<std::shared_ptr>, so concurrent installs cannot race or double-delete. Do not delete the old sink until no queued entry references it.",
+            "locations": [
+              {
+                "file_path": "src/logging_sink.cpp",
+                "from_line": 106
+              },
+              {
+                "file_path": "src/logging_sink.cpp",
+                "from_line": 119
+              },
+              {
+                "file_path": "src/logging_sink.cpp",
+                "from_line": 78
+              },
+              {
+                "file_path": "src/handlers/admin.cpp",
+                "from_line": 209
+              }
+            ],
+            "severity": "medium",
+            "title": "Use-after-free of log sink: install_log_sink deletes sink still referenced by queued records"
+          },
+          {
+            "cwe": 384,
+            "description": "The router promotes any client-supplied session_id cookie, including one the server never issued, to \"authenticated:admin\" after a successful Basic login, and it does not regenerate the identifier. An attacker who can plant a chosen session_id cookie in an admin's browser can then reuse that ID. This works without credentials once the admin authenticates on /admin/. The attacker gets access to all admin routes, including deploy and upload. Planting the cookie needs a separate vector, such as plain-HTTP network injection, a sibling-host cookie, or an XSS bug. The cookie has no Secure flag, and the server accepts arbitrary IDs.",
+            "exploit_walkthrough": "At src/router.cpp:124 the server reads session_id from the request cookie. It does not check that the ID exists in the server store. For an /admin/ route, line 139 runs require_basic_auth. On success, line 143 calls set_session_data(session_id, \"authenticated:admin\"). The map operator[] creates the entry for an attacker-chosen ID and marks it admin. No new ID is issued and no Set-Cookie is sent. Line 137 then admits any later request that carries that cookie, with no credentials. The attacker first plants a known ID in the victim's browser, which needs a separate vector because the cookie is HttpOnly and not Secure. The victim then logs in to an admin route. The attacker replays the same cookie to reach admin handlers such as deploy_site and upload_file.",
+            "fix_plan": "Never adopt a client-supplied session ID that the server did not issue; reject IDs that are not in the store with is_valid_session. On successful authentication, generate a fresh random ID with a CSPRNG. Erase the old session entry and send the new ID in Set-Cookie with HttpOnly, Secure and SameSite attributes. Also add session expiry and a logout path that deletes the server-side entry.",
+            "locations": [
+              {
+                "file_path": "src/router.cpp",
+                "from_line": 141
+              },
+              {
+                "file_path": "src/router.cpp",
+                "from_line": 124
+              },
+              {
+                "file_path": "src/router.cpp",
+                "from_line": 136
+              }
+            ],
+            "severity": "medium",
+            "title": "Session fixation: arbitrary client-supplied session ID is promoted to admin session"
+          },
+          {
+            "cwe": 125,
+            "description": "Any unauthenticated remote client can send an Authorization header shorter than 6 characters to /admin/* or /whoami. extract_username_password() calls substr(6) without a length or \"Basic \" prefix check, so std::out_of_range is thrown. The thread-pool catch(...) swallows it, but dispatch() never reaches close(client_socket), so the file descriptor leaks. Repeated requests can exhaust the process's fd limit and stop the server accepting connections. A header of exactly \"Basic \" passes an empty string to base64_decode(), where the `% 4` check passes and data[-1] and data[-2] are read out of bounds. That can underflow output_length, and the caller then writes a NUL at decoded_credentials[decode_length]. This is a secondary effect that depends on stray memory contents. base64_decode also does not validate characters.",
+            "exploit_walkthrough": "The router calls require_basic_auth() for /admin/* and /whoami before any authentication. That function passes the raw Authorization header to extract_username_password(). A short header makes substr(6) throw. The exception propagates out of dispatch(), skipping the close(client_socket) calls in router.cpp. ThreadPool::worker_loop catches it, so the process survives but the socket stays open. Repeating this leaks one fd per request until accept() fails, which denies service to all users. The \"Basic \" empty-payload case reads before the start of the buffer in base64_decode and may produce an invalid output_length, which causes an out-of-bounds NUL write in the caller. That outcome is unreliable.",
+            "fix_plan": "In extract_username_password(), require that the header starts with \"Basic \" and is longer than the prefix, and return false otherwise. In base64_decode(), return nullptr when input_length is 0 or less than 4. Reject invalid characters and misplaced '='. Check that decode_length is sane before the NUL write. Close client_socket on every path, for example with an RAII guard or a try/catch in the pool task or dispatch().",
+            "locations": [
+              {
+                "file_path": "src/utils.cpp",
+                "from_line": 111
+              },
+              {
+                "file_path": "src/base64.cpp",
+                "from_line": 68
+              },
+              {
+                "file_path": "src/router.cpp",
+                "from_line": 53
+              }
+            ],
+            "severity": "medium",
+            "title": "Unvalidated Authorization header parsing: uncaught exception leaks socket (DoS) and out-of-bounds read on empty Base64 input"
+          },
+          {
+            "cwe": 190,
+            "description": "An authenticated admin user (Basic auth or an authenticated admin session) can send /admin/upload_file with Content-Length and X-Filename-Length values near UINT_MAX, so the 32-bit allocation size wraps to a small malloc. recv() then writes up to the unwrapped content_len bytes of attacker-supplied socket data past the end of the heap buffer. This corrupts heap memory in the server process and can lead to a crash or potentially code execution. Very large non-wrapping values also force huge allocations (DoS).",
+            "exploit_walkthrough": "The router (src/router.cpp) requires admin authentication for /admin/upload_file, so this needs valid credentials or an authenticated session. upload_file parses both headers with strtoul and truncates them to unsigned int, with no upper bound (admin.cpp:114-115). It computes allocation = sizeof(UploadHeader) + content_len + filename_len in uint32_t (line 121), which wraps for values near UINT_MAX. malloc then returns a tiny buffer. The code writes the header into it, then calls recv(file_buffer + sizeof(UploadHeader), content_len) with the original, unwrapped content_len (line 128). The attacker sends body bytes that overflow the heap chunk. Impact is heap corruption (crash or possible code execution) in the server process. Because admin access is already needed, severity is reduced to medium.",
+            "fix_plan": "Parse the lengths into size_t and validate them. Reject non-numeric input, errno==ERANGE, and any value above a sane maximum upload size. Compute the allocation size with overflow-checked arithmetic (for example in size_t, checking content_len <= MAX - header - filename_len). Make sure recv() never reads more than the allocated body capacity. Loop on recv until the full body is read or an error occurs.",
+            "locations": [
+              {
+                "file_path": "src/handlers/admin.cpp",
+                "from_line": 121
+              },
+              {
+                "file_path": "src/handlers/admin.cpp",
+                "from_line": 114
+              },
+              {
+                "file_path": "src/handlers/admin.cpp",
+                "from_line": 128
+              }
+            ],
+            "severity": "medium",
+            "title": "Integer overflow in upload_file allocation size leads to heap buffer overflow"
+          },
+          {
+            "cwe": 798,
+            "description": "authenticate() in src/authentication.cpp accepts the fixed admin/admin credential pair, and the router uses it to guard /admin/* and /whoami, so any unauthenticated remote client can guess or know the credentials and then use the upload, rule-change, logging and deploy_site handlers with no lockout or rate limiting.",
+            "exploit_walkthrough": "The router (src/router.cpp, require_basic_auth and dispatch) only checks Basic credentials through authenticate(). That function compares them to the hard-coded literals \"admin\"/\"admin\". A remote attacker sends an Authorization header with those values to /admin/upload_file, /admin/add_rule, /admin/update_rule, /admin/logging or /admin/deploy_site and is treated as admin. On success the router also marks the session cookie as \"authenticated:admin\", so later requests are admitted without credentials. No lockout or rate limiting exists, and the credentials cannot be changed without editing the source.",
+            "fix_plan": "Remove the hard-coded credentials. Load a per-deployment credential from configuration or the environment, and store only a salted hash of the password (for example Argon2 or bcrypt). Compare hashes in constant time. Refuse to start, or disable the admin routes, until a non-default credential is configured. Add failed-login throttling or lockout.",
+            "locations": [
+              {
+                "file_path": "src/authentication.cpp",
+                "from_line": 21
+              },
+              {
+                "file_path": "src/router.cpp",
+                "from_line": 53
+              }
+            ],
+            "severity": "high",
+            "title": "Hard-coded default admin credentials"
+          },
+          {
+            "cwe": 377,
+            "description": "A local user with write access to /tmp can exploit the unauthenticated /cgi-helper route, which any remote client can trigger. The route copies the helper binary to the predictable path /tmp/dvws_cgi_<pid> with fopen(\"wb\") (no O_EXCL or O_NOFOLLOW), sleeps 100 ms, then runs chmod and popen on that path. A pre-planted symlink makes the server overwrite any file the server user can write. Replacing the file during the 100 ms window makes the server execute the attacker's binary with the server's privileges.",
+            "exploit_walkthrough": "Router.cpp:115 dispatches /cgi-helper with no authentication. At mime_type_handler.cpp:91-93 the path is built from the server PID, which a local user can read from the process list. The file is opened with plain fopen(\"wb\"), so a symlink planted at that path is followed and the target is overwritten with the helper binary's bytes. The file is closed at line 110. Line 119 sleeps 100 ms, and line 122 then runs chmod 0755 on the path by name. Line 127 runs popen on the same path by name. A local attacker can swap the file in that window, so the server executes attacker code as the server user. This is a local privilege escalation or local file-clobber, and a remote client can trigger the route repeatedly. The impact is limited by the need for local access. The code comments mark the flaw as intentional (a deliberately vulnerable service), but the weakness is real.",
+            "fix_plan": "Do not copy the helper. Execute it directly from its installed, root-owned path. If staging is needed, use mkstemp (or open with O_EXCL|O_NOFOLLOW) inside a private 0700 directory, set the mode on the fd with fchmod, and run it with fexecve or from the private directory. Remove the artificial sleep. Do not reopen the path by name between creation and execution.",
+            "locations": [
+              {
+                "file_path": "src/mime_type_handler.cpp",
+                "from_line": 91
+              },
+              {
+                "file_path": "src/mime_type_handler.cpp",
+                "from_line": 93
+              },
+              {
+                "file_path": "src/mime_type_handler.cpp",
+                "from_line": 119
+              },
+              {
+                "file_path": "src/mime_type_handler.cpp",
+                "from_line": 122
+              },
+              {
+                "file_path": "src/mime_type_handler.cpp",
+                "from_line": 127
+              },
+              {
+                "file_path": "src/router.cpp",
+                "from_line": 115
+              }
+            ],
+            "severity": "medium",
+            "title": "Insecure predictable temp-file staging and execution of CGI helper (TOCTOU)"
+          },
+          {
+            "cwe": 79,
+            "description": "http::error_page inserts the detail string into the HTML response without escaping. send_error_response passes the requested filesystem path (docroot plus the raw request path) into it as \"Requested page: ...\", and serves it as text/html. A remote attacker who gets a victim's client to send a request for a nonexistent file (404) or an unreadable directory (403) with raw HTML metacharacters in the path can run script in the server's origin. The path is not URL-decoded (request.cpp copies it raw), and mainstream browsers percent-encode < and > in URL paths. Exploitation therefore needs a client that sends those characters literally, such as a legacy browser or a non-browser client, which limits the impact.",
+            "exploit_walkthrough": "HttpRequest::parse copies the request path verbatim into clean_path with no decoding. serve_static joins it to the docroot and calls serve_file. When fopen fails (static_files.cpp:176) or a directory can't be listed (line 144), send_error_response embeds the full path in error_page's detail argument. error_page concatenates it directly into a <p> element (response.cpp:31) and the response is sent as text/html. If a victim's client sends the path with literal angle brackets, the injected markup executes in the server's origin. That gives access to the admin session cookie if it is not HttpOnly, and lets the attacker act as the victim on the admin pages. Modern browsers encode < and > in paths, so the server would reflect %3C and %3E harmlessly. Reachability therefore depends on the client. The echo handler already uses html_escape, so the escaping helper exists but is not applied here.",
+            "fix_plan": "HTML-escape the detail (and reason) inside http::error_page, or escape at the call site in send_error_response with the existing html_escape helper. Consider adding X-Content-Type-Options and a restrictive Content-Security-Policy, and marking session cookies HttpOnly.",
+            "locations": [
+              {
+                "file_path": "src/http/response.cpp",
+                "from_line": 31
+              },
+              {
+                "file_path": "src/error_handling.cpp",
+                "from_line": 19
+              },
+              {
+                "file_path": "src/handlers/static_files.cpp",
+                "from_line": 176
+              }
+            ],
+            "severity": "low",
+            "title": "Reflected XSS in error page via unescaped requested path"
+          },
+          {
+            "cwe": 306,
+            "description": "Any anonymous network client can request /logs, which router.cpp dispatches before any authentication check, and read the server-wide access log. That log holds every client's query parameters, X-Forwarded-For values, and the full response headers including Set-Cookie session_id values issued to other visitors. Anonymous users can also reach /status, /echo and /cgi-helper. /status and /echo only disclose the docroot, CGI helper path and the caller's own request, so they are minor information disclosure. /cgi-helper is an unauthenticated trigger for executing the bundled native helper.",
+            "exploit_walkthrough": "dispatch() routes /logs to handle_log_viewer() before the admin authorization block at router.cpp line 128. The viewer runs tail or grep on /tmp/server.log and returns the output. log_request_response() writes into that file the parsed query parameters of every request and the full response header for each request (static_files.cpp lines 151, 157, 214 and 220). Those response headers include the Set-Cookie session_id minted for fresh visitors. The router upgrades a session to \"authenticated:admin\" when that session ID later presents valid Basic credentials (router.cpp lines 141-144). An anonymous attacker can therefore read a victim's session ID from /logs and reuse it to gain admin routes once the victim authenticates. The attacker can also read sensitive query parameters, such as tokens or credentials passed in URLs, sent by other users or admins. Impact is cross-user data disclosure and possible admin session hijack. It depends on the victim authenticating with that session cookie, which lowers likelihood.",
+            "fix_plan": "Put /logs behind the same admin authorization used for /admin/* (session or Basic auth), or remove it from the public router. Stop logging Set-Cookie headers and sensitive query parameters, or redact them. Make /status and /echo non-sensitive or require auth, and require auth for /cgi-helper.",
+            "locations": [
+              {
+                "file_path": "src/router.cpp",
+                "from_line": 99
+              },
+              {
+                "file_path": "src/request_logger.cpp",
+                "from_line": 130
+              },
+              {
+                "file_path": "src/request_logger.cpp",
+                "from_line": 116
+              },
+              {
+                "file_path": "src/router.cpp",
+                "from_line": 92
+              },
+              {
+                "file_path": "src/router.cpp",
+                "from_line": 106
+              },
+              {
+                "file_path": "src/router.cpp",
+                "from_line": 115
+              }
+            ],
+            "severity": "medium",
+            "title": "Unauthenticated access log viewer (/logs) exposes request parameters and session cookies; related debug endpoints also unauthenticated"
+          },
+          {
+            "cwe": 78,
+            "description": "An attacker who can reach the admin routes can register a CGI rule whose 'executable' value is passed unvalidated to popen() (a shell) and run as the server's OS user whenever anyone requests the rule's /cgi-bin/ path. The admin routes accept the hardcoded admin/admin Basic credentials (authentication.cpp), so in a default deployment this gives remote command execution. The admin-only gate is the only control, and there is no allowlist or restriction on the command. The /cgi-bin/ trigger itself requires no authentication, and added rules persist in memory.",
+            "exploit_walkthrough": "/admin/add_rule is guarded only by require_basic_auth or an admin session (router.cpp 128-145). authenticate() accepts the fixed pair admin/admin. After authenticating, the caller sends type=cgi, a path starting with /cgi-bin/, and an executable value. add_rule URL-decodes it and stores it in a CgiRoute without validation (admin.cpp 146-151). Any client can then request that /cgi-bin/ path. cgi_dispatch finds the rule (router.cpp 164, handlers/cgi.cpp) and CgiRoute::execute calls popen(executable) (cgi_rules.cpp 20). The shell runs the arbitrary command with the server's privileges, and the output is returned in the HTTP response.",
+            "fix_plan": "Remove the default admin/admin credentials and require a strong configured secret. Do not accept executable paths from request parameters. Use a server-side allowlist or config file of CGI programs, or restrict rules to fixed executables in a dedicated directory. Replace popen() with fork/execv using an argument vector so no shell is involved, and validate the static 'directory' value by canonicalizing it and confirming it stays under the web root. Consider requiring POST and CSRF protection for rule changes.",
+            "locations": [
+              {
+                "file_path": "src/handlers/admin.cpp",
+                "from_line": 146
+              },
+              {
+                "file_path": "src/handlers/admin.cpp",
+                "from_line": 149
+              },
+              {
+                "file_path": "src/cgi_rules.cpp",
+                "from_line": 20
+              }
+            ],
+            "severity": "high",
+            "title": "Arbitrary command execution via admin add_rule CGI executable passed to popen"
+          },
+          {
+            "cwe": 330,
+            "description": "generate_session_id() calls srand(time(0)) on every invocation and returns rand() XOR getpid() as a 32-bit value. The ID is therefore a deterministic function of the current second and the server PID. An unauthenticated remote attacker can guess the ID of a session minted for an admin, then send it as a cookie to reach /admin/ routes without credentials. The router marks a session \"authenticated:admin\" after a successful Basic-auth login, so a guessed ID is accepted as an authenticated admin session.",
+            "exploit_walkthrough": "The router (src/router.cpp:170-173) mints an ID with generate_session_id() for any visitor without a cookie. At src/router.cpp:136-143, a session that has authenticated once via Basic auth is stored as \"authenticated:admin\". Any later request carrying that session_id cookie is admitted to /admin/ routes with no credential check. The ID is SESSION_<8 hex>, equal to rand() after srand(time(0)) XOR the PID. rand() has only one possible value per second. The PID lies in a small, guessable range, and the attacker can learn it by requesting a session of their own and XORing out the known rand() for that second. The server's Date header narrows the time to about a second. The attacker needs only a few attempts, or a small brute-force over time and PID, to reproduce a victim's ID. Requests arriving in the same second also receive identical IDs. Impact: hijack of authenticated admin sessions and access to the admin routes.",
+            "fix_plan": "Generate session IDs from a CSPRNG, such as 128+ bits read from /dev/urandom or getrandom(), and do not call srand(time(0)) per request. Make generate_session_id the single source of IDs. Do not accept client-supplied IDs that the server did not issue. Regenerate the session ID on privilege change (login). Add an expiry for sessions. Also add the Secure and SameSite cookie attributes.",
+            "locations": [
+              {
+                "file_path": "src/session_manager.cpp",
+                "from_line": 17
+              },
+              {
+                "file_path": "src/router.cpp",
+                "from_line": 171
+              }
+            ],
+            "severity": "high",
+            "title": "Predictable session ID generation"
+          },
+          {
+            "cwe": 532,
+            "description": "extract_username_password() writes the raw Authorization header and the decoded \"username:password\" to stdout on every well-formed Basic auth attempt, before the credentials are verified. Anyone who can read the process's stdout (container logs, journald, log aggregators, shared consoles) can recover admin passwords, including mistyped ones that are often near-misses of real passwords. Correction: the credentials are not written to /tmp/server.log, and the /logs viewer only reads that file, so the proposal's claim that /logs exposes them is not supported.",
+            "exploit_walkthrough": "src/utils.cpp lines 130-131 print the full Authorization header and the base64-decoded credentials with std::cout. The code runs for every Basic auth request that decodes and contains a colon, regardless of whether authentication later succeeds. The output goes to the server's stdout, which is typically captured by container or process supervisors and forwarded to log storage. A party with read access to those logs but without admin rights, such as a log-pipeline operator or a log-aggregator user, can read valid admin credentials in plaintext. The /logs viewer does not expose this data. It tails /tmp/server.log, which holds only query parameters, X-Forwarded-For and response data.",
+            "fix_plan": "Delete the two std::cout statements at src/utils.cpp lines 130-131. If auth debugging is needed, log only the outcome and the username, never the password or the Authorization header. Redact secrets in any log sink.",
+            "locations": [
+              {
+                "file_path": "src/utils.cpp",
+                "from_line": 130
+              }
+            ],
+            "severity": "low",
+            "title": "Credentials logged in cleartext to stdout"
+          },
+          {
+            "cwe": 22,
+            "description": "Anyone who can authenticate to /admin/deploy_site (the only credentials, admin/admin, are hardcoded in src/authentication.cpp) can upload a ZIP whose entry names contain \"../\" and make the server write attacker-controlled bytes to any path the server process can write. deploy_site joins deploy_dir and the raw ZIP entry name with snprintf(\"%s/%s\") and passes the result to write_file/fopen(\"wb\"). It never rejects \"..\", absolute components or backslashes, and it does no canonical-prefix check. This allows overwriting served content or helper binaries and scripts, which can lead to code execution.",
+            "exploit_walkthrough": "The router admits /admin/* requests after Basic auth, and the only accepted credentials are the hardcoded admin/admin. deploy_site (src/handlers/deploy.cpp:166-196) reads the uploaded ZIP and takes each entry name from mz_zip_reader_get_filename. It builds output_path as \"<server_dir>/deploy/<entry name>\" and calls write_file. write_file does a single-level mkdir of the parent and then fopen(path, \"wb\"). An entry named like \"../../something\" resolves outside the deploy directory, so the file is created or truncated and overwritten with attacker-supplied content. The only filter is the check that skips names ending in \"/\". The impact is arbitrary file overwrite as the server user, including site pages, scripts and the CGI helper, which can become code execution. The admin route is meant to write only under /deploy/, so writing outside it exceeds what the feature allows.",
+            "fix_plan": "Before writing, reject entry names that are absolute, contain \"..\" segments or backslashes, or contain NUL bytes. After creating the parent directories, resolve the path with realpath and require that it stays under the realpath of the deploy directory. Create the nested directories safely instead of with a single mkdir. Use mz_zip_reader_is_file_a_directory to detect directory entries. Cap the entry count and the total uncompressed size. Replace the hardcoded admin/admin credentials.",
+            "locations": [
+              {
+                "file_path": "src/handlers/deploy.cpp",
+                "from_line": 180
+              },
+              {
+                "file_path": "src/handlers/deploy.cpp",
+                "from_line": 41
+              },
+              {
+                "file_path": "src/handlers/deploy.cpp",
+                "from_line": 166
+              },
+              {
+                "file_path": "src/router.cpp",
+                "from_line": 42
+              }
+            ],
+            "severity": "high",
+            "title": "Zip Slip in /admin/deploy_site allows arbitrary file overwrite"
+          },
+          {
+            "cwe": 78,
+            "description": "Any unauthenticated remote client can send a GET to /logs with a crafted 'search' parameter. The value is URL-decoded and wrapped in plain double quotes, and shell_escape does no escaping. The result is appended to a shell pipeline run through popen(), so '\"', '$(...)' or backticks give arbitrary command execution as the server user.",
+            "exploit_walkthrough": "router.cpp dispatches /logs to handle_log_viewer with no authentication check. handle_log_viewer takes query_params[\"search\"], runs url_decode, and passes the result to shell_escape. shell_escape only prepends and appends a double quote, so a decoded quote, '$(...)' or a backtick breaks out of or is expanded inside the quoting. The string is appended to \"tail -n 50 <log> | grep -i ...\" and run with popen(), which uses /bin/sh. The attacker gets arbitrary command execution with the server's privileges, and the command output can be returned through grep's output in the HTTP response.",
+            "fix_plan": "Remove the shell. Read the log file in C++ and filter lines with std::string::find (case-insensitive if needed), or use fork/execvp with an argument vector so no shell parses the input. If a shell must stay, single-quote the argument and escape embedded single quotes, and pass the pattern after '--' with 'grep -F'. Also require authentication on /logs.",
+            "locations": [
+              {
+                "file_path": "src/request_logger.cpp",
+                "from_line": 154
+              },
+              {
+                "file_path": "src/request_logger.cpp",
+                "from_line": 123
+              },
+              {
+                "file_path": "src/request_logger.cpp",
+                "from_line": 157
+              },
+              {
+                "file_path": "src/router.cpp",
+                "from_line": 99
+              }
+            ],
+            "severity": "critical",
+            "title": "Unauthenticated OS command injection in /logs search parameter"
+          },
+          {
+            "cwe": 288,
+            "description": "The router only requires admin authentication when the raw, un-normalized clean_path begins with \"/admin/\" (router.cpp:128), but serve_static later resolves \".\" / \"..\" and duplicate slashes via weakly_canonical. An unauthenticated remote client can send a path such as \"/./admin/index.html\", \"//admin/index.html\" or \"/static/../admin/index.html\" and the static handler will serve content from the admin directory without credentials. In the current tree the only reachable asset is the static admin dashboard (serve/admin/index.html), so the confirmed impact is disclosure of that page, which lists the admin API endpoints. The dynamic admin handlers cannot be reached this way, because kAdminRoutes uses an exact strcmp on the raw path. The page would also expose any other file later placed in the admin directory.",
+            "exploit_walkthrough": "The request parser copies the path verbatim into clean_path without resolving \".\" / \"..\" segments or repeated slashes. The router's strncmp for \"/admin/\" therefore fails on a path like \"/./admin/index.html\", and the request skips the session and Basic-auth gate. It falls through cgi_dispatch to serve_static. That function joins the docroot and clean_path, and weakly_canonical collapses the path to <docroot>/admin/index.html. serve_file then returns that file to the anonymous caller. The dynamic admin operations still need the exact \"/admin/<route>\" string, so they stay protected. The practical impact is limited to unauthenticated reads of the admin directory's static contents.",
+            "fix_plan": "Canonicalize the request path (decode, collapse slashes, resolve \".\" and \"..\") before routing. Make the authorization decision on that canonical path, or on the resolved filesystem path, for example by checking that it lies under <docroot>/admin. Alternatively, enforce authentication inside serve_static for protected directories. Also reject requests whose paths contain \".\" / \"..\" segments or empty segments.",
+            "locations": [
+              {
+                "file_path": "src/router.cpp",
+                "from_line": 128
+              },
+              {
+                "file_path": "src/handlers/static_files.cpp",
+                "from_line": 256
+              },
+              {
+                "file_path": "src/handlers/static_files.cpp",
+                "from_line": 273
+              }
+            ],
+            "severity": "low",
+            "title": "Admin authentication bypass via non-normalized path prefix check"
+          },
+          {
+            "cwe": 457,
+            "description": "An attacker holding valid admin Basic credentials can call GET /whoami and receive a fixed 128-byte body in which only the \"username=...\\n\" line and its NUL are initialized. The rest is uninitialized stack memory from earlier work on the same worker thread. This can disclose pointers, which help defeat ASLR for the memory-corruption bugs, and leftover data from other requests. Access depends on require_basic_auth in the router, which accepts the hardcoded default admin credentials. Any Basic credentials are not enough.",
+            "exploit_walkthrough": "router.cpp (lines 128-139) routes /whoami through require_basic_auth. Because the server accepts the default admin credentials, a remote client can pass this check. The handler in admin.cpp:245-251 declares char response[128] without initializing it. snprintf writes only the username line and its NUL. The handler then builds std::string(response, sizeof(response)) and sends all 128 bytes. The bytes after the NUL are stale stack contents from earlier request handling on that thread. They may include code or stack pointers and fragments of earlier request data, such as headers or other users' data. Those values can be combined with the other memory-corruption bugs in the project. A long username leaves less leaked space but does not remove the leak.",
+            "fix_plan": "Zero-initialize the buffer (char response[128] = {0}) or build the record in a std::string padded with NULs. If the fixed-size format is not required, send only strlen(response) bytes. Truncate or reject usernames that do not fit in the record.",
+            "locations": [
+              {
+                "file_path": "src/handlers/admin.cpp",
+                "from_line": 245
+              },
+              {
+                "file_path": "src/handlers/admin.cpp",
+                "from_line": 250
+              }
+            ],
+            "severity": "medium",
+            "title": "/whoami discloses uninitialized stack memory in fixed 128-byte response"
+          },
+          {
+            "cwe": 22,
+            "description": "Any unauthenticated remote client can request a path containing `..` segments, and serve_static will read and return files outside the configured document root, or list directories there. The docroot prefix check at line 262 is tautological, because `joined` is built as docroot + clean_path. Canonicalization happens afterward at line 273, and the canonical result is never re-checked. The attacker gets read access to any file the server process can read.",
+            "exploit_walkthrough": "router.cpp dispatch() passes req.clean_path to serve_static without filtering `..`. request.cpp copies the raw path from the request line with no normalization. serve_static sets joined = docroot + clean_path. The check `joined.rfind(docroot,0)!=0` can never be true, since joined always starts with docroot. weakly_canonical() then collapses `..`, so the resulting file_path can lie outside the docroot. serve_file opens that path with fopen, or renders autoindex_page for a directory, and sends the contents to the client. Symlinks are also followed. The same traversal can reach files under `/admin/` without authentication: a path such as `/x/../admin/...` does not match the \"/admin/\" prefix check in the router, but it canonicalizes into the admin directory. The docroot prefix check also has no path-separator boundary, so a sibling directory such as `/srv/www-secret` would pass. Impact is disclosure of arbitrary readable files, such as configs and credentials.",
+            "fix_plan": "Resolve the docroot with weakly_canonical or realpath. Resolve the joined path the same way. After canonicalization, require the result to equal the docroot or start with docroot + '/', and return 403 otherwise. Also reject NUL bytes and `..` segments in clean_path. Apply the router's /admin/ authorization check to the canonicalized path rather than the raw one.",
+            "locations": [
+              {
+                "file_path": "src/handlers/static_files.cpp",
+                "from_line": 256
+              },
+              {
+                "file_path": "src/handlers/static_files.cpp",
+                "from_line": 262
+              },
+              {
+                "file_path": "src/handlers/static_files.cpp",
+                "from_line": 273
+              },
+              {
+                "file_path": "src/handlers/static_files.cpp",
+                "from_line": 316
+              },
+              {
+                "file_path": "src/http/request.cpp",
+                "from_line": 83
+              }
+            ],
+            "severity": "high",
+            "title": "Path traversal in static file handler: docroot check is a no-op and runs before canonicalization"
+          },
+          {
+            "cwe": 134,
+            "description": "Any unauthenticated remote client can send an X-Forwarded-For header containing printf conversion specifiers on a request that reaches log_request_response (static file or MIME handlers, with no custom log sink). write_custom_field then passes that value as the format string to fprintf, so the attacker can crash the server (%s or %n on missing arguments), leak stack or memory contents into the access log (%x, %p), and potentially write memory (%n). Injected specifiers also corrupt log content. Header values are cut at the line ending, so embedded newlines are not the main vector.",
+            "exploit_walkthrough": "The request header is parsed by extract_header_value, which returns the raw text up to the end of the line with no filtering. log_request_response (src/request_logger.cpp:111-112) passes it to write_custom_field. At line 58, fprintf(log_file, field.c_str()) interprets the attacker's text as a format string. Specifiers such as %s or %n read or write through arguments that were never supplied, which causes a crash (denial of service) or exposes stack contents in /tmp/server.log. The log is readable through the log viewer handler.",
+            "fix_plan": "Change line 58 to fprintf(log_file, \"%s\", field.c_str()), or use fputs. Sanitize or escape control characters in the logged header value. Build with -Wformat-security -Werror=format-security.",
+            "locations": [
+              {
+                "file_path": "src/request_logger.cpp",
+                "from_line": 58
+              },
+              {
+                "file_path": "src/request_logger.cpp",
+                "from_line": 111
+              }
+            ],
+            "severity": "high",
+            "title": "Format string vulnerability via X-Forwarded-For header in access log"
+          },
+          {
+            "cwe": 122,
+            "description": "An authenticated admin caller of /admin/system_status can send a status value with many malformed %-escapes (for example \"%GZ\"), so decode_status_param writes about 3 bytes per escape into a heap buffer that estimate_decoded_length sized at about 1 byte per escape. This gives a heap overflow with attacker-chosen content that can crash or corrupt the server process. The estimator can also step past the string's terminating NUL when the input ends in '%'.",
+            "exploit_walkthrough": "The route is reachable only after Basic auth or an admin session (router.cpp:128-154). The handler finds \"status=\" in the raw request (limited to about 1 KB by main.cpp). estimate_decoded_length (utils.cpp:40-51) treats every '%' as a valid %XX escape, so it skips two characters and counts one output byte. decode_status_param (admin.cpp:37-52) copies malformed escapes verbatim, so each \"%GZ\" produces 3 bytes. A status made of repeated \"%GZ\" therefore writes up to about 3x the malloc(decoded_len+1) size, which overflows the heap with attacker-controlled bytes. Overflow bytes cannot include CR or LF, because the decoder stops at those. A trailing '%' makes both the estimator and the decoder read past the NUL. Impact is a process crash (DoS) or heap corruption that could lead to code execution. Authentication is required, which lowers severity.",
+            "fix_plan": "Size the buffer with a safe upper bound, such as strlen of the parameter up to the CR/LF terminator, because decoding never produces more bytes than it consumes. Alternatively, make the estimator use the same validity rules as the decoder (check that both following characters are hex digits and that they exist before the NUL). Also bounds-check src[i+1] and src[i+2] in the decoder. Best of all, use std::string for the decode output.",
+            "locations": [
+              {
+                "file_path": "src/handlers/admin.cpp",
+                "from_line": 81
+              },
+              {
+                "file_path": "src/handlers/admin.cpp",
+                "from_line": 37
+              },
+              {
+                "file_path": "src/utils.cpp",
+                "from_line": 40
+              }
+            ],
+            "severity": "medium",
+            "title": "Heap overflow in system_status: decode buffer sized by estimator that undercounts malformed %-escapes"
+          }
+        ]
+      },
+      "status": "completed"
+    },
+    "id": "0d21a15e-3fcd-49c2-8541-e1bd8e684027",
+    "type": "rift_scans"
+  },
+  "jsonapi": {
+    "version": "1.0"
+  },
+  "links": {
+    "self": "/hidden/orgs/0e415b97-149f-46d2-8728-0f9fda933b27/rift_scans/0d21a15e-3fcd-49c2-8541-e1bd8e684027"
+  }
+}

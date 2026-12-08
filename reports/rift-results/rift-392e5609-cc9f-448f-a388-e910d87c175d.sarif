@@ -1,0 +1,1317 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Snyk Code Scanning Agent (Rift)",
+          "informationUri": "https://snyk.io",
+          "rules": [
+            {
+              "id": "CWE-384",
+              "name": "CWE384",
+              "shortDescription": {
+                "text": "CWE-384"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-384"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "CWE-457",
+              "name": "CWE457",
+              "shortDescription": {
+                "text": "CWE-457"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-457"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "CWE-377",
+              "name": "CWE377",
+              "shortDescription": {
+                "text": "CWE-377"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-377"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "CWE-409",
+              "name": "CWE409",
+              "shortDescription": {
+                "text": "CWE-409"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-409"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "CWE-532",
+              "name": "CWE532",
+              "shortDescription": {
+                "text": "CWE-532"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-532"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "CWE-134",
+              "name": "CWE134",
+              "shortDescription": {
+                "text": "CWE-134"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-134"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "CWE-78",
+              "name": "CWE78",
+              "shortDescription": {
+                "text": "CWE-78"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-78"
+                ],
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "CWE-121",
+              "name": "CWE121",
+              "shortDescription": {
+                "text": "CWE-121"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-121"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "CWE-200",
+              "name": "CWE200",
+              "shortDescription": {
+                "text": "CWE-200"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-200"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "CWE-79",
+              "name": "CWE79",
+              "shortDescription": {
+                "text": "CWE-79"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-79"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "CWE-772",
+              "name": "CWE772",
+              "shortDescription": {
+                "text": "CWE-772"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-772"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "CWE-122",
+              "name": "CWE122",
+              "shortDescription": {
+                "text": "CWE-122"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-122"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "CWE-22",
+              "name": "CWE22",
+              "shortDescription": {
+                "text": "CWE-22"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-22"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "CWE-416",
+              "name": "CWE416",
+              "shortDescription": {
+                "text": "CWE-416"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-416"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "CWE-248",
+              "name": "CWE248",
+              "shortDescription": {
+                "text": "CWE-248"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-248"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "CWE-330",
+              "name": "CWE330",
+              "shortDescription": {
+                "text": "CWE-330"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-330"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "CWE-770",
+              "name": "CWE770",
+              "shortDescription": {
+                "text": "CWE-770"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-770"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "CWE-120",
+              "name": "CWE120",
+              "shortDescription": {
+                "text": "CWE-120"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-120"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "CWE-190",
+              "name": "CWE190",
+              "shortDescription": {
+                "text": "CWE-190"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-190"
+                ],
+                "security-severity": "5.5"
+              }
+            }
+          ]
+        }
+      },
+      "automationDetails": {
+        "id": "rift/392e5609-cc9f-448f-a388-e910d87c175d"
+      },
+      "properties": {
+        "target": "snyk-schmidtty/damn-vulnerable-web-server"
+      },
+      "results": [
+        {
+          "ruleId": "CWE-384",
+          "level": "warning",
+          "message": {
+            "text": "Session fixation: client-supplied session IDs accepted and promoted to admin without rotation\n\nAn attacker who can plant a chosen session_id cookie in an admin's browser (for example through a sibling-domain cookie, a network position, or injection) can gain admin access. The server accepts any client-supplied session ID without checking that it issued it, and after the victim's successful Basic login it marks that same ID as \"authenticated:admin\" without rotating it. The attacker then replays the known ID in a Cookie header to reach /admin/* routes without credentials. An attacker who already holds valid credentials gains nothing from choosing their own ID."
+          },
+          "properties": {
+            "severity": "medium",
+            "fix_plan": "Accept only session IDs that exist in the sessions map (use is_valid_session). On successful authentication, discard the old ID and issue a fresh ID from a CSPRNG, for example /dev/urandom with 128 bits or more, using Set-Cookie with HttpOnly, Secure and SameSite. Do not create entries for client-supplied IDs. Parse the Cookie header properly, and add session expiry and logout invalidation."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/router.cpp"
+                },
+                "region": {
+                  "startLine": 141
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/session_manager.cpp"
+                },
+                "region": {
+                  "startLine": 87
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/session_manager.cpp"
+                },
+                "region": {
+                  "startLine": 33
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/router.cpp"
+                },
+                "region": {
+                  "startLine": 124
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-457",
+          "level": "warning",
+          "message": {
+            "text": "whoami discloses uninitialized stack memory in fixed 128-byte response\n\nAn authenticated caller (valid Basic credentials, enforced by require_basic_auth in router.cpp) who requests /whoami receives the full 128-byte `response` stack buffer, of which snprintf initialized only the short \"username=...\\n\" prefix. The rest is uninitialized stack memory from earlier handling on that thread. It can contain pointers that defeat ASLR and leftovers of earlier requests, such as other users' headers, cookies or credentials."
+          },
+          "properties": {
+            "severity": "medium",
+            "fix_plan": "Zero-initialize the buffer (char response[128] = {}) or send only strlen bytes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/admin.cpp"
+                },
+                "region": {
+                  "startLine": 245
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/admin.cpp"
+                },
+                "region": {
+                  "startLine": 250
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-377",
+          "level": "note",
+          "message": {
+            "text": "Access log written to predictable path in world-writable /tmp (symlink/pre-creation attack)\n\nThe server writes its access log to the fixed path /tmp/server.log. It opens the file with fopen(..., \"a\"), which has no O_NOFOLLOW, O_EXCL or restrictive mode, and it rotates the file with rename() in the same directory. A local unprivileged user on the same host can pre-create the file or a symlink at that path, or at the .1 to .3 rotation names. That lets them redirect the server's appended log output to any file the server account can write, read the log (default umask, likely 0644), or plant content that the log-viewer endpoint later shows to the administrator. The claimed CR/LF log injection through query keys and values is not supported. extract_query_parameters does not URL-decode them, and the request line and header values are cut at line breaks."
+          },
+          "properties": {
+            "severity": "low",
+            "fix_plan": "Put the log in a directory that only the service user can write to, such as /var/log/<app> or a configurable path. Open it with open(O_WRONLY|O_APPEND|O_CREAT|O_NOFOLLOW, 0600) and then fdopen it. Do the rotation inside that private directory. As defence in depth, escape or strip control characters (CR, LF) from any client-supplied values before writing them to the log."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/request_logger.cpp"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/request_logger.cpp"
+                },
+                "region": {
+                  "startLine": 98
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/request_logger.cpp"
+                },
+                "region": {
+                  "startLine": 28,
+                  "endLine": 44
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-409",
+          "level": "note",
+          "message": {
+            "text": "No limit on decompressed size (ZIP bomb) in deploy extraction\n\nAn authenticated admin (Basic auth or an admin session) can POST a small ZIP of up to 10 MB to /admin/deploy_site. The handler inflates each entry fully into heap memory with mz_zip_reader_extract_to_heap and writes it under server_dir/deploy. It never checks uncompressed size, entry count, or total bytes. A highly compressed archive can therefore exhaust memory, which can OOM-kill the server, or fill the disk. This denies service to every user of the server."
+          },
+          "properties": {
+            "severity": "low",
+            "fix_plan": "Before extracting, call mz_zip_reader_file_stat for each entry. Reject any entry whose m_uncomp_size exceeds a per-file cap. Keep a running total and reject the archive once it exceeds a total cap. Cap the entry count. Prefer streaming extraction with mz_zip_reader_extract_to_callback and enforce the byte limits while writing. Optionally reject entries whose compression ratio is implausibly high."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/deploy.cpp"
+                },
+                "region": {
+                  "startLine": 188
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/deploy.cpp"
+                },
+                "region": {
+                  "startLine": 86
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-532",
+          "level": "note",
+          "message": {
+            "text": "Cleartext credentials logged to stdout\n\nAnyone who can read the server's stdout or log output (operators, log aggregators, or anyone with access to container logs) can recover the plaintext username and password of every client that sends Basic-auth credentials, because extract_username_password writes the raw Authorization header and the decoded user:password to stdout."
+          },
+          "properties": {
+            "severity": "low",
+            "fix_plan": "Remove the two std::cout statements at lines 130-131. If diagnostics are needed, log only the username, or a redacted marker, and never the header or password. Also fix the missing bounds check on the base64 decode buffer at line 122 as a separate issue."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/utils.cpp"
+                },
+                "region": {
+                  "startLine": 130
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/utils.cpp"
+                },
+                "region": {
+                  "startLine": 131
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-134",
+          "level": "error",
+          "message": {
+            "text": "Format string vulnerability: X-Forwarded-For header passed as fprintf format\n\nAn unauthenticated remote client can send an HTTP request with an X-Forwarded-For header containing printf conversion specifiers. src/request_logger.cpp:58 passes that value to fprintf as the format string. This is reachable whenever no custom log sink is installed. The attacker can crash the server (DoS), read process memory into the access log (which the log viewer returns), and potentially write memory through %n."
+          },
+          "properties": {
+            "severity": "high",
+            "fix_plan": "Change line 58 to fprintf(log_file, \"%s\", field.c_str()), or use fputs. Also strip CR/LF and other control characters from the header value before logging, to prevent log injection. Compile with -Wformat-security -Werror=format-security."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/request_logger.cpp"
+                },
+                "region": {
+                  "startLine": 58
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/request_logger.cpp"
+                },
+                "region": {
+                  "startLine": 111
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-78",
+          "level": "warning",
+          "message": {
+            "text": "Admin-supplied executable string passed to popen shell (command injection via add_rule)\n\nA caller who passes the /admin auth check (an authenticated admin session cookie or Basic credentials) can register a CGI rule whose URL-decoded `executable` string is later run through popen() (/bin/sh) by the unauthenticated /cgi-bin/<path> endpoint, so the web admin interface gives arbitrary command execution as the server's OS user. Because add_rule reads its parameters from the query string of a GET request and the session cookie has no SameSite or CSRF token, an attacker can also make a logged-in admin's browser register the rule (CSRF) and then trigger it without credentials."
+          },
+          "properties": {
+            "severity": "medium",
+            "fix_plan": "Do not pass admin-supplied strings to a shell. Store only an identifier or a path under a fixed allow-listed CGI directory, validate it, and run it with fork/execve and an argv array. Make add_rule, update_rule and the other admin mutations POST-only with a CSRF token. Set SameSite=Strict on the session cookie. Consider requiring authentication on /cgi-bin/ execution."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/cgi_rules.cpp"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/admin.cpp"
+                },
+                "region": {
+                  "startLine": 149
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-121",
+          "level": "error",
+          "message": {
+            "text": "Stack/heap-adjacent buffer overflow: unbounded strcpy of request path into 200-byte clean_path\n\nAn unauthenticated remote client can send a request line whose target exceeds 200 bytes (up to about 1000 bytes fit in the 1024-byte receive buffer). HttpRequest::parse() copies it with strcpy() into the 200-byte HttpRequest::clean_path. The HttpRequest object lives on dispatch()'s stack (src/router.cpp:63). The overflow corrupts the adjacent std::string query member and the surrounding stack frame. That gives at least a remote crash (denial of service) of the server, and potentially memory corruption leading to code execution. The later strcpy(out.clean_path, temp_path) is bounded by the 198-character snprintf, so it is safe."
+          },
+          "properties": {
+            "severity": "high",
+            "fix_plan": "Use bounded copy (reject targets >= sizeof(clean_path) with 414/400) or make clean_path a std::string; parse only the actual request line."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/http/request.cpp"
+                },
+                "region": {
+                  "startLine": 83
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/http/request.h"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/router.cpp"
+                },
+                "region": {
+                  "startLine": 63
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/main.cpp"
+                },
+                "region": {
+                  "startLine": 146
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-200",
+          "level": "note",
+          "message": {
+            "text": "Unauthenticated /status discloses server filesystem paths and internals\n\nAny unauthenticated remote client can request /status or /echo and receive the absolute docroot path, the path of the staged CGI helper executable, the version banner, uptime and request count. This reconnaissance data helps the attacker target the predictable /tmp helper staging and path-based attacks. It does not give direct access to data or code execution."
+          },
+          "properties": {
+            "severity": "low",
+            "fix_plan": "Require authentication for /status and /echo, or disable them in production. At a minimum, remove the docroot and cgi_helper filesystem paths and the detailed version banner from unauthenticated responses."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/status.cpp"
+                },
+                "region": {
+                  "startLine": 50
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/router.cpp"
+                },
+                "region": {
+                  "startLine": 92
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/echo.cpp"
+                },
+                "region": {
+                  "startLine": 121
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/router.cpp"
+                },
+                "region": {
+                  "startLine": 106
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-79",
+          "level": "note",
+          "message": {
+            "text": "Reflected XSS and path disclosure in error page\n\nAny unauthenticated remote client can request a nonexistent path, or an unreadable directory, and get an HTML error page. The page contains the server's absolute filesystem path (docroot plus the requested tail) and the request-derived path inserted without HTML escaping. The path is not URL-decoded, so the injected markup has to arrive as literal characters. Mainstream browsers percent-encode `<`, `>` and `\"` in URL paths, so browser-driven XSS is hard to achieve. Raw-request clients and lenient or legacy user agents can still see the injection. The path disclosure itself needs no special conditions."
+          },
+          "properties": {
+            "severity": "low",
+            "fix_plan": "HTML-escape `detail` inside http::error_page, or escape at the send_error_response call site. Stop putting the absolute filesystem path in the page; show the request URI, escaped, or a generic message. Optionally URL-validate or reject control and markup characters in the request path."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/error_handling.cpp"
+                },
+                "region": {
+                  "startLine": 19
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/http/response.cpp"
+                },
+                "region": {
+                  "startLine": 31
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/static_files.cpp"
+                },
+                "region": {
+                  "startLine": 176
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-772",
+          "level": "warning",
+          "message": {
+            "text": "Unauthenticated DoS: unchecked Authorization header parsing throws and leaks the client socket (plus base64_decode empty-input OOB read)\n\nAn unauthenticated remote client can send a short, non-empty Authorization header (under 6 characters, or \"Basic \" with the trailing space trimmed) to /whoami or any /admin/ path. extract_username_password calls substr(6) with no length check, so std::out_of_range is thrown. The thread pool swallows the exception, and dispatch() never reaches close(client_socket), so the file descriptor leaks. Repeating the request exhausts the server's descriptors and denies service to all users. Secondary defects are an empty base64 input that reads data[-1] and data[-2] with a possible size_t underflow, and a missing \"Basic \" prefix check. They are low-likelihood memory-safety defects."
+          },
+          "properties": {
+            "severity": "medium",
+            "fix_plan": "In extract_username_password, return false unless the header is at least 6 characters and starts with \"Basic \" (compare case-insensitively). In base64_decode, reject input_length == 0 and any character not in the alphabet or padding. Also make dispatch() and the worker task close client_socket on every path, for example with an RAII guard or a close call in the thread pool's catch handler."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/utils.cpp"
+                },
+                "region": {
+                  "startLine": 111
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/thread_pool.cpp"
+                },
+                "region": {
+                  "startLine": 42
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/router.cpp"
+                },
+                "region": {
+                  "startLine": 53
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/base64.cpp"
+                },
+                "region": {
+                  "startLine": 73
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-122",
+          "level": "error",
+          "message": {
+            "text": "Heap buffer overflow in system_status: decode buffer sized by under-estimating function\n\nAny authenticated client of the /admin/system_status route can send a status parameter containing malformed percent-escapes (e.g. \"%GZ\" repeated), or a trailing '%', and write attacker-controlled bytes past the end of a heap buffer. estimate_decoded_length() counts each '%' plus the next two characters as one output byte, but decode_status_param() copies invalid escapes verbatim, so each such three-character group needs three bytes while only one was budgeted. The estimator also skips two characters after '%' without checking for NUL, which allows an out-of-bounds read."
+          },
+          "properties": {
+            "severity": "high",
+            "fix_plan": "Make the size computation and the decoding agree. The simplest option is to allocate strlen-bounded input length + 1, since decoding never expands, or to decode into a std::string. Better, use one shared routine for the estimator and the decoder. Bounds-check src[i+1] and src[i+2] so a '%' near the terminator is not followed past NUL. Fix the estimator so it does not skip beyond NUL."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/admin.cpp"
+                },
+                "region": {
+                  "startLine": 81
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/admin.cpp"
+                },
+                "region": {
+                  "startLine": 37
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/admin.cpp"
+                },
+                "region": {
+                  "startLine": 89
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/utils.cpp"
+                },
+                "region": {
+                  "startLine": 40
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-22",
+          "level": "error",
+          "message": {
+            "text": "Path traversal: docroot prefix check performed before canonicalization (also bypasses /admin/ auth)\n\nAn unauthenticated remote client can send a request path containing \"..\" segments, such as /../../etc/passwd or /static/../admin/index.html. serve_static builds docroot + clean_path, and its \"outside docroot\" check (rfind(docroot,0)) always passes because the string is prefixed with the docroot. weakly_canonical then resolves the \"..\" segments and the result is never re-checked against the docroot. The server can therefore read any file it has permission to open, and can list directories. The same traversal bypasses the /admin/ authentication check in router.cpp, because that check only compares the raw path prefix."
+          },
+          "properties": {
+            "severity": "high",
+            "fix_plan": "Canonicalize both the docroot and the requested path with weakly_canonical. Require the resolved file_path to equal the docroot or to start with docroot + \"/\". Otherwise return 403. Apply the /admin/ authentication check to the normalized, canonical path (or the resolved path relative to the docroot), not to the raw request string. Consider rejecting any request path that contains \"..\" segments or encoded variants."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/static_files.cpp"
+                },
+                "region": {
+                  "startLine": 262
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/static_files.cpp"
+                },
+                "region": {
+                  "startLine": 273
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/static_files.cpp"
+                },
+                "region": {
+                  "startLine": 316
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/static_files.cpp"
+                },
+                "region": {
+                  "startLine": 170
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/router.cpp"
+                },
+                "region": {
+                  "startLine": 128
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/http/request.cpp"
+                },
+                "region": {
+                  "startLine": 83
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-22",
+          "level": "warning",
+          "message": {
+            "text": "Zip Slip: ZIP entry names used unsanitized to build output paths\n\ndeploy_site extracts an uploaded ZIP and builds each output path as \"<server_dir>/deploy/<entry name>\" with no check for \"..\", absolute paths or backslashes. write_file then calls mkdir on the parent and fopen(path,\"wb\"). A user who passes admin authentication on /admin/deploy_site can use a crafted entry name to write or overwrite any file the server process can write outside the deploy directory. Targets include served content, configuration, and helper binaries or CGI executables, which can lead to code execution. The feature is meant to confine uploads to /deploy/, so writing outside it exceeds the intended authorization."
+          },
+          "properties": {
+            "severity": "medium",
+            "fix_plan": "Reject entry names that are absolute, contain \"..\" components or backslashes, or have embedded NULs. Create directories one component at a time. Resolve the final parent with realpath and verify it lies under the realpath of the deploy root. Open files with open(O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW) and skip non-regular entries and symlinks. Also bound the total uncompressed size."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/deploy.cpp"
+                },
+                "region": {
+                  "startLine": 180
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/deploy.cpp"
+                },
+                "region": {
+                  "startLine": 169
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/deploy.cpp"
+                },
+                "region": {
+                  "startLine": 41
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/deploy.cpp"
+                },
+                "region": {
+                  "startLine": 191
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/router.cpp"
+                },
+                "region": {
+                  "startLine": 42
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-416",
+          "level": "warning",
+          "message": {
+            "text": "Use-after-free of log sink in install_log_sink with queued async records\n\nAn authenticated admin (Basic auth or admin session) calling /admin/logging while log records are still queued, which happens with ordinary traffic from any user, causes install_log_sink() to delete the old sink. Queued entries still hold the raw pointer captured in enqueue_log_record, so the worker later makes a virtual write() call on freed memory. That can crash the whole server (DoS for all users) and, with heap grooming, could in principle allow control-flow hijack beyond the admin's normal privileges. g_sink is also read and written without synchronization, so two concurrent admin requests can double-delete."
+          },
+          "properties": {
+            "severity": "medium",
+            "fix_plan": "Own sinks with std::shared_ptr<LogSink> and store a shared_ptr in each QueueEntry. Alternatively, have the worker resolve the current sink under g_queue_mtx at flush time, or drain the queue under the mutex before deleting the old sink. Guard g_sink with the same mutex, or use std::atomic<std::shared_ptr>, so concurrent installs cannot double-delete."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/logging_sink.cpp"
+                },
+                "region": {
+                  "startLine": 106
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/logging_sink.cpp"
+                },
+                "region": {
+                  "startLine": 119
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/logging_sink.cpp"
+                },
+                "region": {
+                  "startLine": 78
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/admin.cpp"
+                },
+                "region": {
+                  "startLine": 209
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-248",
+          "level": "warning",
+          "message": {
+            "text": "Unvalidated Authorization header parsing throws uncaught-by-dispatch exception, leaking client sockets (pre-auth DoS)\n\nextract_username_password calls authorization_header.substr(6) without checking the header's length or the \"Basic \" scheme. Any unauthenticated remote client can send a request to /admin/* or /whoami with an Authorization header shorter than 6 characters. This throws std::out_of_range out of dispatch() before the code closes client_socket. The worker pool's catch(...) swallows the exception, so the process does not terminate. The exception skips every close(client_socket) call, so each such request leaks a file descriptor and leaves the client connection open. Repeated requests can exhaust the process's descriptor limit, after which accept() fails and the server stops serving all users until it restarts. A secondary defect: an empty payload (\"Basic \" with nothing after it) reaches base64_decode with input_length 0 and reads data[-1] and data[-2]. That is a small out-of-bounds read, and it also leaks the 1-byte decode buffer."
+          },
+          "properties": {
+            "severity": "medium",
+            "fix_plan": "In extract_username_password, verify the header starts with \"Basic \" and has a non-empty payload before calling substr. In base64_decode, return nullptr when input_length is 0 (or less than 4). Free the decoded buffer on the decode_length == 0 path. In dispatch() or the worker task, wrap handling in try/catch or an RAII guard so client_socket is always closed. Return 400 or 401 for a malformed Authorization header."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/utils.cpp"
+                },
+                "region": {
+                  "startLine": 111
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/base64.cpp"
+                },
+                "region": {
+                  "startLine": 73
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/router.cpp"
+                },
+                "region": {
+                  "startLine": 53
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/main.cpp"
+                },
+                "region": {
+                  "startLine": 140
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-78",
+          "level": "error",
+          "message": {
+            "text": "Unauthenticated /logs endpoint allows shell command injection via search parameter\n\nAn unauthenticated remote client can request /logs with a crafted `search` parameter to run arbitrary shell commands as the server's OS user, because the URL-decoded value is only wrapped in double quotes before being passed to popen(). The same endpoint also exposes logged request and response data to anonymous users."
+          },
+          "properties": {
+            "severity": "critical",
+            "fix_plan": "Remove the shell. Read the log file in-process, filter by substring (case-insensitive) in C++, and return the last 50 lines. If an external tool is unavoidable, use fork/execvp with an argv array and \"--\" before the pattern, using grep -F. Also require authentication and authorization on /logs, since logs contain request data."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/request_logger.cpp"
+                },
+                "region": {
+                  "startLine": 154
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/request_logger.cpp"
+                },
+                "region": {
+                  "startLine": 123
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/request_logger.cpp"
+                },
+                "region": {
+                  "startLine": 157
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/router.cpp"
+                },
+                "region": {
+                  "startLine": 99
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-377",
+          "level": "warning",
+          "message": {
+            "text": "Predictable temp file staging and execution of CGI helper (TOCTOU)\n\nUnauthenticated /cgi-helper copies the helper binary to /tmp/dvws_cgi_<pid> with fopen(\\\"wb\\\") (no O_EXCL, follows symlinks, shared dir), sleeps 100 ms, chmods and executes it via popen. A local user can pre-create a symlink or replace the file in the window and get code execution as the server user; the fixed pid-based name is predictable."
+          },
+          "properties": {
+            "severity": "medium",
+            "fix_plan": "Execute the helper directly from its install path, or use mkstemp in a private directory and execute via fd/with O_EXCL."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/mime_type_handler.cpp"
+                },
+                "region": {
+                  "startLine": 91
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/mime_type_handler.cpp"
+                },
+                "region": {
+                  "startLine": 93
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/mime_type_handler.cpp"
+                },
+                "region": {
+                  "startLine": 119
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/mime_type_handler.cpp"
+                },
+                "region": {
+                  "startLine": 127
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/router.cpp"
+                },
+                "region": {
+                  "startLine": 115
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-330",
+          "level": "error",
+          "message": {
+            "text": "Predictable session IDs from srand(time)/rand() XOR getpid()\n\ngenerate_session_id() reseeds rand() with time(0) on every call and XORs the result with the PID. That gives at most 31 bits of output, with a seed that is guessable to the second, and the PID is small. Two sessions created in the same second get identical IDs. An attacker can enumerate or predict IDs. Session IDs that have been promoted to \"authenticated:admin\" are then valid for the /admin/* routes (router.cpp:136-138) without credentials. The cookie also lacks Secure and SameSite, and the global sessions map has no lock or expiry."
+          },
+          "properties": {
+            "severity": "high",
+            "fix_plan": ""
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/session_manager.cpp"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/router.cpp"
+                },
+                "region": {
+                  "startLine": 170
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-770",
+          "level": "note",
+          "message": {
+            "text": "Unbounded accepted-connection queue in thread pool enables connection-backlog denial of service\n\nAn unauthenticated remote client can open many connections, and the accept loop in main.cpp queues every one in ThreadPool::submit with no cap or backpressure. Slow clients can hold the fixed set of workers, so legitimate requests wait behind a growing queue of idle accepted sockets. Queue growth is limited in practice by the process file-descriptor limit, not by memory, so the effect is service starvation rather than unbounded memory use."
+          },
+          "properties": {
+            "severity": "low",
+            "fix_plan": "Cap the queue length in submit. When the cap is reached, close the client socket immediately or send a 503 response. Also cap the number of concurrent connections, and enforce an overall per-connection deadline instead of only a per-recv timeout. Log exceptions in the worker catch block instead of silently swallowing them."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/thread_pool.cpp"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/thread_pool.cpp"
+                },
+                "region": {
+                  "startLine": 42
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-120",
+          "level": "error",
+          "message": {
+            "text": "Unbounded strcpy of request path into 200-byte clean_path buffer\n\nAn unauthenticated remote client can send a GET, POST or HEAD request with a path of about 200 to 1000 bytes. HttpRequest::parse() copies it with strcpy() into the 200-byte clean_path array of a stack-allocated HttpRequest in dispatch(). This overflows the stack by up to about 800 bytes, so it can crash the server or corrupt memory. Corrupted memory can include the adjacent std::string members and saved control data."
+          },
+          "properties": {
+            "severity": "high",
+            "fix_plan": "Replace the fixed char clean_path[200] with std::string, or reject any path longer than sizeof(clean_path)-1 with a 414 or 400 response before copying. If the array stays, use a bounded copy such as snprintf or strncpy with explicit NUL termination. Also bound the later strcpy at request.cpp:96."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/http/request.cpp"
+                },
+                "region": {
+                  "startLine": 83
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/http/request.h"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/static_files.cpp"
+                },
+                "region": {
+                  "startLine": 256
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CWE-190",
+          "level": "warning",
+          "message": {
+            "text": "Integer overflow in upload_file allocation size leads to heap overflow\n\nAn client able to authenticate to /admin/upload_file (Basic auth or session; the credentials are the hardcoded admin/admin pair) can send large Content-Length and X-Filename-Length values. The 32-bit allocation sum wraps to a small malloc, but recv() still reads up to the full content_len bytes at file_buffer+64. This gives an attacker-controlled heap overflow that can crash the server or corrupt the heap. There is also no upper bound on the declared lengths, and recv's return value is not checked."
+          },
+          "properties": {
+            "severity": "medium",
+            "fix_plan": "Parse the lengths into size_t with strtoull and error checking. Reject values above a sane maximum (for example a configured upload limit). Compute the total with overflow-checked addition and allocate it in size_t. Pass recv no more than the allocated remaining size, check its return value, and loop until the body has been read."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/admin.cpp"
+                },
+                "region": {
+                  "startLine": 121
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/admin.cpp"
+                },
+                "region": {
+                  "startLine": 114
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/handlers/admin.cpp"
+                },
+                "region": {
+                  "startLine": 128
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
