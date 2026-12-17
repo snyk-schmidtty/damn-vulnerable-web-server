@@ -1,0 +1,99 @@
+rules:
+- id: ouroborosast.integer-overflow-in-allocation-size-arithmetic
+  languages:
+  - c
+  - cpp
+  severity: WARNING
+  message: 'A value parsed from external input is used in addition or multiplication that sizes a heap
+    allocation. If the arithmetic wraps (especially in 32-bit types), malloc returns a buffer smaller
+    than the data later copied into it, causing a heap buffer overflow. Validate each operand against
+    a maximum, use size_t, and check for overflow (e.g. __builtin_add_overflow / __builtin_mul_overflow)
+    before allocating.
+
+    '
+  mode: taint
+  pattern-sources:
+  - pattern: 'strtoul(...)
+
+      '
+  - pattern: 'strtoull(...)
+
+      '
+  - pattern: 'strtol(...)
+
+      '
+  - pattern: 'strtoll(...)
+
+      '
+  - pattern: 'atoi(...)
+
+      '
+  - pattern: 'atol(...)
+
+      '
+  - pattern: 'std::stoul(...)
+
+      '
+  - pattern: 'std::stoull(...)
+
+      '
+  - pattern: 'std::stoi(...)
+
+      '
+  pattern-sinks:
+  - patterns:
+    - pattern-either:
+      - pattern: '$A + $B
+
+          '
+      - pattern: '$A * $B
+
+          '
+    - pattern-either:
+      - pattern-inside: 'malloc(...)
+
+          '
+      - pattern-inside: 'realloc($P, ...)
+
+          '
+  - patterns:
+    - pattern: '$A + $B
+
+        '
+    - pattern-either:
+      - pattern-inside: 'uint32_t $V = $A + $B;
+
+          ...
+
+          malloc($V);
+
+          '
+      - pattern-inside: 'unsigned int $V = $A + $B;
+
+          ...
+
+          malloc($V);
+
+          '
+  pattern-sanitizers:
+  - pattern: '__builtin_add_overflow(...)
+
+      '
+  - pattern: '__builtin_mul_overflow(...)
+
+      '
+  metadata:
+    cwe:
+    - 'CWE-190: Integer Overflow or Wraparound'
+    category: security
+    subcategory:
+    - vuln
+    confidence: MEDIUM
+    likelihood: MEDIUM
+    impact: HIGH
+    technology:
+    - c
+    - cpp
+    references:
+    - https://cwe.mitre.org/data/definitions/190.html
+    - https://wiki.sei.cmu.edu/confluence/display/c/INT30-C.+Ensure+that+unsigned+integer+operations+do+not+wrap

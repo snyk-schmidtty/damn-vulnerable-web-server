@@ -1,0 +1,58 @@
+rules:
+- id: ouroborosast.cpp-tautological-docroot-prefix-check
+  languages:
+  - cpp
+  severity: ERROR
+  message: 'A path is built as `root + user_part` and then "validated" by checking that it starts with
+    the same `root`. This check is always true by construction, so it never rejects `..` traversal or
+    absolute-path tricks, and the request can reach files outside the document root (path traversal).
+    Fix: canonicalize the joined path (e.g. std::filesystem::weakly_canonical) and then verify the canonical
+    result is still inside the canonical root in a component-aware way (compare path components, require
+    a separator after the root prefix), or reject any request path containing ''..'' segments.
+
+    '
+  metadata:
+    cwe:
+    - 'CWE-22: Improper Limitation of a Pathname to a Restricted Directory (''Path Traversal'')'
+    category: security
+    subcategory:
+    - vuln
+    confidence: MEDIUM
+    likelihood: HIGH
+    impact: HIGH
+    references:
+    - https://owasp.org/www-community/attacks/Path_Traversal
+    - https://cwe.mitre.org/data/definitions/22.html
+    technology:
+    - cpp
+  patterns:
+  - pattern-either:
+    - pattern-inside: '$T $J = $ROOT + $X;
+
+        ...
+
+        '
+    - pattern-inside: '$J = $ROOT + $X;
+
+        ...
+
+        '
+  - pattern-either:
+    - pattern: '$J.rfind($ROOT, 0) != 0
+
+        '
+    - pattern: '$J.rfind($ROOT, 0) == 0
+
+        '
+    - pattern: '$J.find($ROOT) != 0
+
+        '
+    - pattern: '$J.find($ROOT) == 0
+
+        '
+    - pattern: '$J.compare(0, $ROOT.size(), $ROOT) != 0
+
+        '
+    - pattern: '$J.compare(0, $ROOT.length(), $ROOT) != 0
+
+        '

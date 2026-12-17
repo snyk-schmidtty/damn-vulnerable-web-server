@@ -1,0 +1,37 @@
+rules:
+- id: ouroborosast.html-string-concat-unescaped-xss
+  languages:
+  - cpp
+  severity: WARNING
+  message: A variable is concatenated directly into an HTML string without entity encoding. If the value
+    comes from a request (path, query, header, parameter), this is reflected XSS (CWE-79). HTML-escape
+    the value (& < > " ') with an encoding helper before inserting it into markup, or use a templating
+    engine with auto-escaping.
+  metadata:
+    cwe:
+    - 'CWE-79: Improper Neutralization of Input During Web Page Generation (''Cross-site Scripting'')'
+    category: security
+    subcategory:
+    - vuln
+    confidence: MEDIUM
+    likelihood: MEDIUM
+    impact: HIGH
+    references:
+    - https://owasp.org/www-community/attacks/xss/
+    - https://cwe.mitre.org/data/definitions/79.html
+    technology:
+    - cpp
+  patterns:
+  - pattern-either:
+    - pattern: '$LIT + $X
+
+        '
+    - pattern: '$X + $LIT
+
+        '
+  - metavariable-regex:
+      metavariable: $LIT
+      regex: ^".*<[a-zA-Z/!].*"$
+  - metavariable-regex:
+      metavariable: $X
+      regex: ^[A-Za-z_][A-Za-z0-9_]*([.][A-Za-z_][A-Za-z0-9_]*|->[A-Za-z_][A-Za-z0-9_]*)*$
