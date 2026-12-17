@@ -142,19 +142,11 @@ const char* get_cgi_helper_path() {
     // Resolved once and reused: the bundled helper is located next to
     // the running server executable (build/ for a local cmake build,
     // /app in the serve image), so no absolute path is baked in.
-    // $DVWS_CGI_HELPER overrides the lookup for exotic installs.
     static char path[512];
     static bool resolved = false;
     static bool ok = false;
     if (resolved) return ok ? path : NULL;
     resolved = true;
-
-    const char* env = getenv("DVWS_CGI_HELPER");
-    if (env != NULL && env[0] != '\0') {
-        snprintf(path, sizeof(path), "%s", env);
-        ok = true;
-        return path;
-    }
 
     char exe_path[512];
     bool have_exe = false;
@@ -174,7 +166,18 @@ const char* get_cgi_helper_path() {
         char* slash = strrchr(exe_path, '/');
         if (slash != NULL) {
             *slash = '\0';
-            snprintf(path, sizeof(path), "%s/dvws_cgi_helper", exe_path);
+            const char* helper_name = "dvws_cgi_helper";
+            const char* env = getenv("DVWS_CGI_HELPER");
+            static const char* const kAllowedNames[] = {"dvws_cgi_helper", "dvws_cgi_helper.exe"};
+            if (env != NULL) {
+                for (const char* allowed : kAllowedNames) {
+                    if (strcmp(env, allowed) == 0) {
+                        helper_name = allowed;
+                        break;
+                    }
+                }
+            }
+            snprintf(path, sizeof(path), "%s/%s", exe_path, helper_name);
             if (access(path, X_OK) == 0) {
                 ok = true;
                 return path;
