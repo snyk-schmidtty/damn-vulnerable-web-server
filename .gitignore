@@ -12,3 +12,6 @@ build-*/
 fuzz_output/
 __pycache__/
 *.pyc
+# OuroborosAST
+.github/ouroborosast/rules/baseline/
+ouroborosast-results/
