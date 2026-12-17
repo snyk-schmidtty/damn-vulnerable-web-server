@@ -1,0 +1,23 @@
+# OuroborosAST profile for Damn Vulnerable Web Server (C++ HTTP server). Read by the action
+# through its `config` input. Models, iterations and spend come from the workflow inputs;
+# thresholds are OPA policy shipped with the action (policy/data.json).
+
+effort = "high"
+judge_effort = "high"
+concurrency = 4
+
+# Out of scope, and most of it ground truth the LLM review must not see: the challenge cards
+# and solutions, the threat model, earlier Snyk Code and RIFT reports, exploit regression
+# tests, fuzz corpora and the README's vulnerability tour. Also the served web root, the
+# unmodified bundled miniz, build output and Docker files. .github holds this folder's rule
+# test fixtures, which are deliberately vulnerable.
+exclude = ["ouroborosast-results", ".git", ".github", "challenges", "reports", "tests", "fuzz", "serve",
+           "third_party", "docker", "build", "build-*", "cmake-build-debug", "README.md", "THREAT_MODEL.md"]
+llm_scan_extensions = [".cpp", ".h", ".c"]
+
+# Upstream has C rules only (languages: [c]), and OpenGrep runs those on .c/.h files, not .cpp.
+# The baseline therefore covers the headers; findings in .cpp come from authored rules.
+[baseline]
+repo = "https://github.com/opengrep/opengrep-rules.git"
+ref = "f1d2b562b414783763fd02a6ed2736eaed622efa"
+paths = ["c"]
