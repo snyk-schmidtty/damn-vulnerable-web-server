@@ -79,21 +79,20 @@ bool HttpRequest::parse(const char* raw_request, size_t raw_size, HttpRequest& o
     *path_end = '\0';
     char* path_with_query = path_start + method_offset;
 
-    // Copy the raw path, unbounded, into the 200-byte clean_path.
-    strcpy(out.clean_path, path_with_query);
-
     // Split off the query string component for handler convenience.
-    char* qmark = strchr(out.clean_path, '?');
+    char* qmark = strchr(path_with_query, '?');
     if (qmark) {
         out.query = std::string(qmark + 1);
         *qmark = '\0';
     }
 
+    snprintf(out.clean_path, sizeof(out.clean_path), "%s", path_with_query);
+
     // Normalize the path to start with '/'.
     if (out.clean_path[0] != '\0' && out.clean_path[0] != '/') {
         char temp_path[200];
         snprintf(temp_path, sizeof(temp_path), "/%.198s", out.clean_path);
-        strcpy(out.clean_path, temp_path);
+        snprintf(out.clean_path, sizeof(out.clean_path), "%s", temp_path);
     }
 
     free(request_copy);
