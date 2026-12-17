@@ -1,0 +1,157 @@
+rules:
+- id: ouroborosast.toctou-path-check-then-execute
+  languages:
+  - c
+  - cpp
+  severity: WARNING
+  message: 'The same pathname is first checked or modified by name (chmod/chown/access/stat/lstat) and
+    later executed by name (popen/system/exec*). Between the two calls another local user can swap the
+    file or a symlink (time-of-check to time-of-use race), which can lead to execution of an attacker-controlled
+    binary. Fix: create the file in a private directory (mkdtemp, mode 0700) or with mkstemp/open using
+    O_EXCL|O_NOFOLLOW, apply fchmod/fstat on the file descriptor, and run it with fexecve (or avoid staging
+    an executable in a shared directory altogether).
+
+    '
+  patterns:
+  - pattern-either:
+    - pattern: 'chmod($PATH, ...);
+
+        ...
+
+        popen($PATH, ...);
+
+        '
+    - pattern: 'chmod($PATH, ...);
+
+        ...
+
+        system($PATH);
+
+        '
+    - pattern: 'chmod($PATH, ...);
+
+        ...
+
+        execv($PATH, ...);
+
+        '
+    - pattern: 'chmod($PATH, ...);
+
+        ...
+
+        execl($PATH, ...);
+
+        '
+    - pattern: 'chmod($PATH, ...);
+
+        ...
+
+        execvp($PATH, ...);
+
+        '
+    - pattern: 'chmod($PATH, ...);
+
+        ...
+
+        execve($PATH, ...);
+
+        '
+    - pattern: 'chown($PATH, ...);
+
+        ...
+
+        popen($PATH, ...);
+
+        '
+    - pattern: 'chown($PATH, ...);
+
+        ...
+
+        system($PATH);
+
+        '
+    - pattern: 'access($PATH, ...);
+
+        ...
+
+        popen($PATH, ...);
+
+        '
+    - pattern: 'access($PATH, ...);
+
+        ...
+
+        system($PATH);
+
+        '
+    - pattern: 'access($PATH, ...);
+
+        ...
+
+        execv($PATH, ...);
+
+        '
+    - pattern: 'access($PATH, ...);
+
+        ...
+
+        execl($PATH, ...);
+
+        '
+    - pattern: 'access($PATH, ...);
+
+        ...
+
+        execvp($PATH, ...);
+
+        '
+    - pattern: 'stat($PATH, ...);
+
+        ...
+
+        popen($PATH, ...);
+
+        '
+    - pattern: 'stat($PATH, ...);
+
+        ...
+
+        system($PATH);
+
+        '
+    - pattern: 'stat($PATH, ...);
+
+        ...
+
+        execv($PATH, ...);
+
+        '
+    - pattern: 'lstat($PATH, ...);
+
+        ...
+
+        execv($PATH, ...);
+
+        '
+    - pattern: 'lstat($PATH, ...);
+
+        ...
+
+        popen($PATH, ...);
+
+        '
+  metadata:
+    cwe:
+    - 'CWE-367: Time-of-check Time-of-use (TOCTOU) Race Condition'
+    category: security
+    subcategory:
+    - vuln
+    confidence: MEDIUM
+    likelihood: MEDIUM
+    impact: HIGH
+    references:
+    - https://cwe.mitre.org/data/definitions/367.html
+    - https://wiki.sei.cmu.edu/confluence/display/c/FIO45-C.+Avoid+TOCTOU+race+conditions+while+accessing+files
+    technology:
+    - c
+    - cpp

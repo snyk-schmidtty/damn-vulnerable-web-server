@@ -1,0 +1,28 @@
+# Targets OuroborosAST stopped trying, managed by ouroborosast. Each entry reopens when its
+# evidence changes (new false positives or misses) or after it expires. Delete an entry to
+# make the next run try again.
+closed:
+- target: author:CWE-362
+  digest: fac524c3741cd26d
+  reason: 'author: not feasible - CWE-362 data races depend on facts a pattern or taint rule cannot see.
+    These are whether the variable is shared across threads, which threads call which functions, which
+    locks protect which accesses, and whether a lock is held by a caller. Here the defect is that install_log_sink()
+    swaps and deletes'
+  closed_at: '2026-12-17'
+  expires_at: '2027-02-15'
+- target: author:CWE-416
+  digest: f8da32d0df77f6b9
+  reason: 'author: not feasible - The bug spans three functions and a background thread. enqueue_log_record()
+    copies the raw global g_sink into a queue entry. install_log_sink() deletes the old pointer. A worker
+    thread later dereferences the stored pointer. Flagging it needs lifetime and aliasing facts that OpenGrep''s
+    pattern and ta'
+  closed_at: '2026-12-17'
+  expires_at: '2027-02-15'
+- target: author:CWE-843
+  digest: 0103b66943ce4234
+  reason: 'author: not feasible - The flaw is a mismatch between a metadata tag (route_types()[path])
+    and the real class of the Route object it describes. Detecting it needs a cross-file link between
+    the code that writes the tag (admin.cpp) and the dispatch code that casts by the tag (cgi.cpp, not
+    shown). It also needs type and owne'
+  closed_at: '2026-12-17'
+  expires_at: '2027-02-15'

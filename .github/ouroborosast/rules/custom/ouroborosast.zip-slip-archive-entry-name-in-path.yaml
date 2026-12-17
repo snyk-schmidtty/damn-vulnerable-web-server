@@ -1,0 +1,36 @@
+rules:
+- id: ouroborosast.zip-slip-archive-entry-name-in-path
+  languages:
+  - cpp
+  severity: ERROR
+  message: 'An archive entry name is read from a ZIP/TAR API and formatted into a filesystem path (snprintf/sprintf/strcat)
+    without rejecting ''..'' segments or absolute paths. A crafted entry such as ''../../x'' escapes the
+    extraction directory and overwrites arbitrary files (Zip Slip). Reject entry names that are absolute
+    or contain ''..'' components, or canonicalize the joined path and verify it still lies inside the
+    destination directory before creating or writing the file.
+
+    '
+  metadata:
+    cwe:
+    - 'CWE-22: Improper Limitation of a Pathname to a Restricted Directory (''Path Traversal'')'
+    category: security
+    subcategory:
+    - vuln
+    confidence: MEDIUM
+    likelihood: HIGH
+    impact: HIGH
+    references:
+    - https://security.snyk.io/research/zip-slip-vulnerability
+    - https://owasp.org/www-community/attacks/Path_Traversal
+    technology:
+    - cpp
+    - miniz
+    - libzip
+    - libarchive
+  pattern-either:
+  - pattern-regex: '(?s)mz_zip_reader_get_filename\(\s*[^,]+,\s*[^,]+,\s*([A-Za-z_]\w*)\s*,(?:(?!\.\.|realpath|canonical|normalize)[\s\S])*?\b(?:snprintf|sprintf|strcpy|strcat|strncat)\s*\((?:(?!;)[\s\S])*?\b\1\b[^;]*;
+
+      '
+  - pattern-regex: '(?s)\b([A-Za-z_]\w*)\s*=\s*(?:zip_get_name|archive_entry_pathname|zip_entry_name|mz_zip_get_entry_name)\s*\([^;]*;(?:(?!\.\.|realpath|canonical|normalize)[\s\S])*?\b(?:snprintf|sprintf|strcpy|strcat|strncat)\s*\((?:(?!;)[\s\S])*?\b\1\b[^;]*;
+
+      '
